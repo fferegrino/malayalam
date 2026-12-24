@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Malayalam glyph explorer</title>
+<style>
+  :root {
+    --bg: #faf8f4; --panel: #ffffff; --ink: #1f1d1a; --muted: #6b665e; --line: #e6e1d8;
+    --accent: #0f7b6c; --accent-soft: #e3f2ef;
+    --consonant: #2b6cb0; --vsign: #b7461f; --virama: #7b4bb7; --mod: #8a6d00; --chillu: #0f7b6c;
+    --ml: "Noto Sans Malayalam", "Malayalam Sangam MN", "Malayalam MN", "Manjari", "Kartika", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513; --panel: #201f1c; --ink: #ece8e1; --muted: #a39d93; --line: #34312c;
+      --accent: #4fc1ae; --accent-soft: #1d3530;
+      --consonant: #7fb2ef; --vsign: #f08a63; --virama: #b994ec; --mod: #e0c35a; --chillu: #4fc1ae;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, sans-serif; }
+  .ml { font-family: var(--ml); }
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h1 .ml { color: var(--accent); }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  textarea {
+    width: 100%; min-height: 96px; padding: 14px 16px; font-family: var(--ml); font-size: 24px; line-height: 1.6;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); resize: vertical;
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 24px; align-items: center; }
+  .examples span.lbl { color: var(--muted); font-size: 13px; margin-right: 4px; }
+  button, .btn {
+    font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    border-radius: 999px; padding: 4px 12px; cursor: pointer; text-decoration: none; font-size: 14px;
+  }
+  button:hover, .btn:hover { border-color: var(--accent); }
+  .examples button { font-family: var(--ml); font-size: 16px; }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; }
+  .rows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; align-items: baseline; }
+  .rows dt { color: var(--muted); font-size: 13px; }
+  .rows dd { margin: 0; font-size: 17px; word-break: break-word; }
+  .rows dd.big { font-size: 22px; }
+
+  .word { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 18px; overflow: hidden; }
+  .word-head { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .word-head .glyph { font-family: var(--ml); font-size: 40px; line-height: 1.2; }
+  .word-head .rom { display: flex; flex-direction: column; gap: 2px; }
+  .word-head .rom b { font-size: 20px; }
+  .word-head .rom small { color: var(--muted); }
+  .word-head .syl { font-family: var(--ml); color: var(--muted); font-size: 18px; }
+  .word-head .actions { margin-left: auto; display: flex; gap: 6px; }
+
+  .aksharas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); background: var(--panel); }
+  .ak { padding: 14px 16px; box-shadow: 0 0 0 .5px var(--line); }
+  .ak-top { display: flex; gap: 14px; align-items: center; }
+  .ak-glyph { font-family: var(--ml); font-size: 52px; line-height: 1.15; min-width: 70px; text-align: center; }
+  .ak-rom b { font-size: 20px; display: block; }
+  .ak-rom span { color: var(--muted); font-size: 13px; }
+  .steps { font-family: var(--ml); font-size: 22px; margin: 8px 0 4px; color: var(--muted); }
+  .steps .arrow { font-family: system-ui; font-size: 14px; margin: 0 6px; }
+  .steps .last { color: var(--ink); }
+  .parts { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; margin: 8px 0; }
+  .plus { align-self: center; color: var(--muted); }
+  .pt { border: 1px solid var(--line); border-left: 4px solid var(--c, var(--line)); border-radius: 8px; padding: 4px 8px; min-width: 64px; text-align: center; cursor: help; }
+  .pt .g { font-family: var(--ml); font-size: 28px; line-height: 1.3; display: block; }
+  .pt .l { font-size: 13px; font-weight: 600; }
+  .pt .r { font-size: 11px; color: var(--muted); display: block; }
+  .pt.consonant { --c: var(--consonant); } .pt.vowel { --c: var(--consonant); }
+  .pt.vsign { --c: var(--vsign); } .pt.virama { --c: var(--virama); }
+  .pt.mod { --c: var(--mod); } .pt.chillu { --c: var(--chillu); }
+  .pt.zwj, .pt.zwnj, .pt.reph { --c: var(--muted); }
+  .notes { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+  .notes li { margin: 3px 0; }
+  .notes .ml, .hint .ml { color: var(--ink); font-size: 1.15em; }
+  details.hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  details.hint summary { cursor: pointer; }
+  details.hint ul { margin: 4px 0; padding-left: 18px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: -6px 0 18px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+  h2 { font-size: 17px; margin: 36px 0 10px; }
+  .chart { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; margin-bottom: 14px; }
+  .cell { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 4px; text-align: center; cursor: pointer; }
+  .cell:hover { border-color: var(--accent); }
+  .cell .g { font-family: var(--ml); font-size: 28px; line-height: 1.3; display: block; }
+  .cell .s { font-family: var(--ml); font-size: 15px; color: var(--muted); }
+  .cell .l { font-size: 13px; font-weight: 600; display: block; }
+  .chart-title { font-size: 13px; color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .empty { color: var(--muted); text-align: center; padding: 30px; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Malayalam glyph explorer <span class="ml">മലയാളം</span></h1>
+  <p class="sub">Paste Malayalam text to see how each written syllable is built, how it sounds and how it is transliterated.</p>
+
+  <textarea id="input" class="ml" placeholder="ക്ലിന്റ്" spellcheck="false" aria-label="Malayalam text"></textarea>
+  <div class="examples" id="examples"><span class="lbl">Try:</span></div>
+
+  <div id="out"></div>
+
+  <h2>Alphabet reference</h2>
+  <p class="sub">Click any letter to add it to the box above.</p>
+  <div id="chart"></div>
+
+  <footer>
+    Transliteration follows ISO 15919. “Casual” is the informal Manglish spelling people use in chats.
+    IPA is approximate — real pronunciation varies by region and speaker. This tool spells sounds; it does not translate meanings.
+  </footer>
+</main>
+
+<script src="malayalam.js"></script>
+<script>
+(() => {
+  const M = window.Malayalam;
+  const $ = (s) => document.querySelector(s);
+  const input = $('#input'), out = $('#out');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // wrap runs of Malayalam inside explanatory text so they use the Malayalam font
+  const mlWrap = (s) => esc(s).replace(/[ഀ-ൿ◌‌‍]+/g, (m) => `<span class="ml">${m}</span>`);
+
+  const EXAMPLES = ['ക്ലിന്റ്', 'മലയാളം', 'നമസ്കാരം', 'എന്റെ പേര്', 'കേരളം', 'കോഴിക്കോട്', 'ടിക്കറ്റ്', 'ലക്ഷ്മി', 'ക്രിസ്മസ്', 'നന്ദി', 'സുഖമാണോ?'];
+  const ex = $('#examples');
+  EXAMPLES.forEach((w) => {
+    const b = document.createElement('button');
+    b.textContent = w;
+    b.onclick = () => { input.value = w; render(); };
+    ex.appendChild(b);
+  });
+
+  // ---- speech ----
+  let mlVoice = null;
+  function pickVoice() {
+    if (!('speechSynthesis' in window)) return;
+    mlVoice = speechSynthesis.getVoices().find((v) => v.lang && v.lang.toLowerCase().startsWith('ml')) || null;
+  }
+  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = () => { pickVoice(); render(); }; }
+  function speak(text) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = mlVoice; u.lang = mlVoice.lang; u.rate = 0.8;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  function listenHTML(text) {
+    if (mlVoice) return `<button data-speak="${esc(text)}" title="Speak with ${esc(mlVoice.name)}">🔊 Listen</button>`;
+    const url = 'https://translate.google.com/?sl=ml&tl=en&op=translate&text=' + encodeURIComponent(text);
+    return `<a class="btn" href="${url}" target="_blank" rel="noopener" title="No Malayalam voice is installed in this browser; opens Google Translate, which can read it aloud">🔊 Hear it</a>`;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-speak]');
+    if (b) speak(b.dataset.speak);
+  });
+
+  // ---- rendering ----
+  function partHTML(d) {
+    const title = [d.role, d.sound && `sound /${d.sound}/`, d.hint, d.code].filter(Boolean).join(' — ');
+    return `<div class="pt ${d.kind}" title="${esc(title)}">
+      <span class="g">${esc(d.display)}</span>
+      <span class="l">${esc(d.label)}</span>
+      <span class="r">${esc(d.role)}</span>
+    </div>`;
+  }
+
+  function hintsHTML(ak) {
+    const items = ak.described.filter((d) => d.hint && (d.kind === 'consonant' || d.kind === 'vowel' || d.kind === 'vsign' || d.kind === 'chillu'));
+    if (!items.length) return '';
+    return `<details class="hint"><summary>How to say the sounds</summary><ul>${
+      items.map((d) => `<li>${mlWrap(d.display)} <b>${esc(d.label)}</b> /${esc(d.sound)}/ — ${mlWrap(d.hint)}</li>`).join('')
+    }</ul></details>`;
+  }
+
+  function akHTML(ak) {
+    const steps = ak.steps.length > 1
+      ? `<div class="steps" title="How the glyph builds up as you type each character">${
+          ak.steps.map((s, i) => `<span class="${i === ak.steps.length - 1 ? 'last' : ''}">${esc(s)}</span>`).join('<span class="arrow">→</span>')
+        }</div>` : '';
+    return `<div class="ak">
+      <div class="ak-top">
+        <div class="ak-glyph">${esc(ak.text)}</div>
+        <div class="ak-rom"><b>${esc(ak.casual || '—')}</b><span>ISO ${esc(ak.iso)} · IPA /${esc(ak.ipa)}/</span></div>
+      </div>
+      ${steps}
+      <div class="parts">${ak.described.map(partHTML).join('<span class="plus">+</span>')}</div>
+      <ul class="notes">${ak.notes.map((n) => `<li>${mlWrap(n)}</li>`).join('')}</ul>
+      ${hintsHTML(ak)}
+    </div>`;
+  }
+
+  function wordHTML(w) {
+    return `<section class="word">
+      <div class="word-head">
+        <div class="glyph">${esc(w.text)}</div>
+        <div class="rom"><b>${esc(w.casual)}</b><small>ISO ${esc(w.iso)} · IPA /${esc(w.ipa)}/</small></div>
+        ${w.aksharas.length > 1 ? `<div class="syl" title="Written syllables (aksharas)">${esc(w.syllables)}</div>` : ''}
+        <div class="actions">${listenHTML(w.text)}</div>
+      </div>
+      <div class="aksharas">${w.aksharas.map(akHTML).join('')}</div>
+    </section>`;
+  }
+
+  function render() {
+    const text = input.value;
+    localStorage.setItem('ml-text', text);
+    history.replaceState(null, '', text ? '#' + encodeURIComponent(text) : location.pathname);
+    const r = M.analyze(text);
+    const words = r.items.filter((i) => i.type === 'word');
+    if (!words.length) {
+      out.innerHTML = `<div class="panel empty">${text.trim() ? 'No Malayalam letters found.' : 'Type or paste some Malayalam above.'}</div>`;
+      return;
+    }
+    const summary = words.length > 1 || r.items.some((i) => i.type === 'digit') ? `<div class="panel"><dl class="rows">
+        <dt>Text</dt><dd class="big ml">${esc(text.trim())}</dd>
+        <dt>Casual</dt><dd>${esc(r.casual.trim())}</dd>
+        <dt>ISO 15919</dt><dd>${esc(r.iso.trim())}</dd>
+        <dt>IPA (approx.)</dt><dd>/${esc(r.ipa.trim())}/</dd>
+        <dt></dt><dd>${listenHTML(text.trim())}</dd>
+      </dl></div>` : '';
+    const legend = `<div class="legend">
+      <span><i style="background:var(--consonant)"></i>letter (consonant / vowel)</span>
+      <span><i style="background:var(--vsign)"></i>vowel sign</span>
+      <span><i style="background:var(--virama)"></i>virama ്</span>
+      <span><i style="background:var(--chillu)"></i>chillu</span>
+      <span><i style="background:var(--mod)"></i>ം ഃ modifiers</span>
+      <span>Hover a part for details. “(u)” = the faint final ŭ.</span>
+    </div>`;
+    out.innerHTML = summary + legend + words.map(wordHTML).join('');
+  }
+
+  let t;
+  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 120); });
+
+  // ---- alphabet chart ----
+  function cell(g, label, sub, insert) {
+    return `<div class="cell" data-insert="${esc(insert || g)}" title="${esc(label)}"><span class="g">${esc(g)}</span>${sub ? `<span class="s">${esc(sub)}</span>` : ''}<span class="l">${esc(label)}</span></div>`;
+  }
+  function chart() {
+    const groups = {};
+    M.CONSONANT_ROWS.forEach(([ch, iso, , , , group]) => { (groups[group] = groups[group] || []).push(cell(ch, iso + 'a', '', ch)); });
+    const groupNames = { velar: 'Velar (back of mouth)', palatal: 'Palatal', retroflex: 'Retroflex (tongue curled back)', dental: 'Dental (tongue on teeth)', labial: 'Labial (lips)', approximant: 'Approximants', sibilant: 'Sibilants & h', dravidian: 'Dravidian specials', archaic: 'Archaic' };
+    let html = `<div class="chart-title">Vowels — letter, and its sign on ക</div><div class="chart">${
+      M.VOWEL_ROWS.map(([v, sign, iso]) => cell(v, iso, sign ? 'ക' + sign : 'ക', v)).join('')
+    }</div>`;
+    for (const [g, name] of Object.entries(groupNames)) {
+      html += `<div class="chart-title">${esc(name)}</div><div class="chart">${groups[g].join('')}</div>`;
+    }
+    html += `<div class="chart-title">Chillus (pure consonants)</div><div class="chart">${
+      Object.values(M.CHILLUS).map((c) => cell(c.ch, c.iso, c.base + '്', c.ch)).join('')
+    }</div>`;
+    html += `<div class="chart-title">Other signs</div><div class="chart">${
+      cell('്', 'virama', '', '്') +
+      Object.entries(M.MODIFIERS).filter(([k]) => k !== 'ഀ').map(([k, m]) => cell(k, m.name, m.iso, k)).join('')
+    }</div>`;
+    $('#chart').innerHTML = html;
+  }
+  $('#chart').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-insert]');
+    if (!c) return;
+    input.value += c.dataset.insert;
+    render();
+    input.focus();
+  });
+
+  chart();
+  input.value = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : (localStorage.getItem('ml-text') || 'ക്ലിന്റ്');
+  render();
+})();
+</script>
+</body>
+</html>

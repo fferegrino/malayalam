@@ -6,6 +6,8 @@
 <title>Malayalam glyph explorer</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f7b6c">
 <style>
   :root {
     --bg: #faf8f4; --panel: #ffffff; --ink: #1f1d1a; --muted: #6b665e; --line: #e6e1d8;
@@ -114,6 +116,7 @@
   .chart-title { font-size: 13px; color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
   .empty { color: var(--muted); text-align: center; padding: 30px; }
   footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+  footer button { margin-top: 10px; }
 
   nav.top { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 16px; font-size: 14px; }
   nav.top button { border: 0; background: none; padding: 0; color: var(--accent); border-radius: 0; }
@@ -201,6 +204,8 @@
   <footer>
     Transliteration follows ISO 15919. “Casual” is the informal Manglish spelling people use in chats.
     IPA is approximate — real pronunciation varies by region and speaker. This tool spells sounds; it does not translate meanings.
+    Once loaded it also works offline.
+    <div><button id="install" hidden>Install as an app</button></div>
   </footer>
 </main>
 
@@ -636,6 +641,14 @@
       nextQuestion(true);
     }
   });
+
+  // ---- offline / install ----
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  let installEvent = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; $('#install').hidden = false; });
+  $('#install').onclick = () => { if (installEvent) { installEvent.prompt(); installEvent = null; $('#install').hidden = true; } };
 
   document.querySelectorAll('.guide button[data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
   chart();

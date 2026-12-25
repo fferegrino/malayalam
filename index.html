@@ -413,7 +413,7 @@
 
   document.querySelectorAll('.guide button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
   chart();
-  input.value = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : (localStorage.getItem('ml-text') || 'ക്ലിന്റ്');
+  input.value = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : (localStorage.getItem('ml-text') || 'മലയാളം');
   render();
 })();
 </script>

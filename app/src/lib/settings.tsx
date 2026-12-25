@@ -18,7 +18,7 @@ const Ctx = createContext<Settings | null>(null);
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [lang, setLangState] = useState<Lang>('en');
-  const [text, setTextState] = useState('ക്ലിന്റ്');
+  const [text, setTextState] = useState('മലയാളം');
 
   useEffect(() => {
     AsyncStorage.multiGet(['ml-lang', 'ml-text'])

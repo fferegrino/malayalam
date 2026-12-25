@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A static, dependency-free web page for learning Malayalam: paste text (or type it in Manglish) and it shows how each written syllable (akshara) is composed from Unicode code points, plus ISO 15919 transliteration, a casual "Manglish" romanization, approximate IPA, and learner notes. It also has a clickable alphabet reference with consonant + vowel combinations, a reading quiz, and works offline as an installable PWA.
+A static, dependency-free web page for learning Malayalam: paste text (or type it in Manglish) and it shows how each written syllable (akshara) is composed from Unicode code points, plus ISO 15919 transliteration, a casual "Manglish" romanization, approximate IPA, and learner notes. It also has a clickable alphabet reference with consonant + vowel combinations, and works offline as an installable PWA.
 
 ## Running and testing
 
@@ -33,7 +33,6 @@ Two files, loaded via a classic `<script>` tag (no modules, so `file://` works):
   - `DOTTED` is deliberately `''`: browsers draw their own dotted circle under a lone combining mark, and adding U+25CC doubles it.
 - **`index.html`** — all CSS and UI code inline. `render()` calls `Malayalam.analyze` and builds the HTML from strings (always pass text through `esc` / `mlWrap`; `mlWrap` puts Malayalam runs in the Malayalam font stack). State is saved in `localStorage` (`ml-text`, and `ml-lang` for the English/Español pronunciation-guide toggle) and the URL hash. Changing the language re-renders both the analysis and the chart through `say()` / `hintOf()`. The alphabet chart's consonant cells use `data-select` (they open a combinations panel built from `COMBO_MARKS`), while every other cell uses `data-insert`. Consonant groups wrap side by side, so `placeCombos` measures `offsetTop` to put the panel after the last group on the selected group's visual row. It runs again on resize.
 - **Manglish input:** the `#latin` field writes `fromLatin(...)` into the textarea. Editing the textarea (or clicking examples / chart cells) clears it, since there is no Malayalam → Latin back-conversion.
-- **Reading quiz** (`#quiz-box`, `drawQuiz()`): levels `letters`, `signs`, `clusters`, `words` (`LEVELS`, `CLUSTERS`, `WORDS` with English/Spanish meanings) and modes choose/type. Distractors are picked by `similarity()`. Typed answers are checked by `accepts()`, which takes the casual, Spanish or ISO spelling without diacritics, or anything `fromLatin` turns into the same text. Missed items come back 3 questions later. Level and mode are saved in `localStorage` (`ml-quiz`).
 - **Offline:** `sw.js` is network-first with a cache fallback. Bump `CACHE` and its `FILES` list when site files change. `manifest.webmanifest` uses `icon-192.png` / `icon-512.png`, rendered from `favicon.svg`.
 - **Speech:** uses `speechSynthesis` with an installed `ml-*` voice if there is one, otherwise links out to Google Translate.
 

@@ -164,15 +164,36 @@
     mlVoice = speechSynthesis.getVoices().find((v) => v.lang && v.lang.toLowerCase().startsWith('ml')) || null;
   }
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = () => { pickVoice(); render(); }; }
+  let voiceFailed = false;   // the listed voice never produced sound: fall back to Google Translate
+  let utterance = null;      // keep a reference: Chrome drops utterances that get garbage-collected
+  function translateURL(text) {
+    return 'https://translate.google.com/?sl=ml&tl=en&op=translate&text=' + encodeURIComponent(text);
+  }
   function speak(text) {
+    const synth = speechSynthesis;
     const u = new SpeechSynthesisUtterance(text);
     u.voice = mlVoice; u.lang = mlVoice.lang; u.rate = 0.8;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    utterance = u;
+    let started = false;
+    const fail = () => {
+      if (started || utterance !== u) return;
+      synth.cancel(); utterance = null;
+      voiceFailed = true; render();
+    };
+    u.onstart = u.onend = () => { started = true; };
+    u.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') fail(); };
+    // Chrome swallows a speak() issued in the same tick as cancel(), and can get stuck paused.
+    synth.cancel();
+    setTimeout(() => { synth.resume(); synth.speak(u); }, 60);
+    // Browsers may list a voice that isn't actually downloaded/usable; it then stays silent.
+    setTimeout(fail, 3000);
   }
   function listenHTML(text) {
-    if (mlVoice) return `<button data-speak="${esc(text)}" title="Speak with ${esc(mlVoice.name)}">🔊 Listen</button>`;
-    const url = 'https://translate.google.com/?sl=ml&tl=en&op=translate&text=' + encodeURIComponent(text);
-    return `<a class="btn" href="${url}" target="_blank" rel="noopener" title="No Malayalam voice is installed in this browser; opens Google Translate, which can read it aloud">🔊 Hear it</a>`;
+    if (mlVoice && !voiceFailed) return `<button data-speak="${esc(text)}" title="Speak with ${esc(mlVoice.name)}">🔊 Listen</button>`;
+    const why = voiceFailed
+      ? `Your browser lists a Malayalam voice (${mlVoice ? mlVoice.name : ''}) but it didn't play; opens Google Translate, which can read it aloud`
+      : 'No Malayalam voice is installed in this browser; opens Google Translate, which can read it aloud';
+    return `<a class="btn" href="${translateURL(text)}" target="_blank" rel="noopener" title="${esc(why)}">🔊 Hear it</a>`;
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-speak]');

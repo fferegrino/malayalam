@@ -32,3 +32,7 @@ Two files, loaded via a classic `<script>` tag (no modules, so `file://` works):
   - `DOTTED` is deliberately `''`: browsers draw their own dotted circle under a lone combining mark, and adding U+25CC doubles it.
 - **`index.html`** — all CSS and UI code inline. `render()` calls `Malayalam.analyze` and builds the HTML from strings (always pass text through `esc` / `mlWrap`; `mlWrap` puts Malayalam runs in the Malayalam font stack). State is saved in `localStorage` (`ml-text`, and `ml-lang` for the English/Español pronunciation-guide toggle) and the URL hash. Changing the language re-renders both the analysis and the chart through `say()` / `hintOf()`. The alphabet chart's consonant cells use `data-select` (they open a combinations panel built from `COMBO_MARKS`), while every other cell uses `data-insert`. Consonant groups wrap side by side, so `placeCombos` measures `offsetTop` to put the panel after the last group on the selected group's visual row. It runs again on resize.
 - **Speech:** uses `speechSynthesis` with an installed `ml-*` voice if there is one, otherwise links out to Google Translate.
+
+## Deploying
+
+Every push to `main` runs `.github/workflows/deploy.yml`: it smoke-tests the engine in Node, publishes `index.html` + `malayalam.js` to GitHub Pages (https://fferegrino.github.io/malayalam/), and creates a GitHub release tagged `v<run number>` with the site zipped as an asset. Only those two files are deployed, so add any new site file to the "Assemble site" step.

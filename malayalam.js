@@ -108,10 +108,80 @@
     hint: 'au length mark — the modern way to write the au sign (കൗ = kau)',
   };
 
+  // Spanish guide: [respelling a Spanish speaker reads naturally, hint]
+  const ES = {
+    'ക': ['k', 'k como en “casa”, sin soplo de aire'],
+    'ഖ': ['kh', 'k aspirada: “k” seguida de un soplo de aire'],
+    'ഗ': ['g', 'g siempre fuerte, como en “gato” (también ante e/i: “gue”, “gui”)'],
+    'ഘ': ['gh', 'g con un soplo de aire (g aspirada)'],
+    'ങ': ['ng', 'la n de “tengo” o “banco” (nasal velar), sin pronunciar la g'],
+    'ച': ['ch', 'ch como en “chico”'],
+    'ഛ': ['chh', 'ch con un soplo de aire'],
+    'ജ': ['dy', 'como la “y” enfática de “¡yo!” o la j inglesa de “jam”'],
+    'ഝ': ['dyh', 'la anterior (dy) con un soplo de aire'],
+    'ഞ': ['ñ', 'ñ como en “niño”'],
+    'ട': ['ṭ', 't con la punta de la lengua doblada hacia atrás (retrofleja); se parece a la t inglesa'],
+    'ഠ': ['ṭh', 't retrofleja con un soplo de aire'],
+    'ഡ': ['ḍ', 'd retrofleja (lengua doblada hacia atrás), siempre fuerte, nunca suave como en “cada”'],
+    'ഢ': ['ḍh', 'd retrofleja con un soplo de aire'],
+    'ണ': ['ṇ', 'n retrofleja: lengua doblada hacia atrás'],
+    'ത': ['t', 't dental, exactamente como la t española de “tomate”'],
+    'ഥ': ['th', 't dental con un soplo de aire (no es la “z” de España)'],
+    'ദ': ['d', 'd dental como en “dedo” al inicio de palabra: siempre fuerte, nunca suave'],
+    'ധ': ['dh', 'd dental con un soplo de aire'],
+    'ന': ['n', 'n como en español'],
+    'പ': ['p', 'p como en “papá”'],
+    'ഫ': ['ph', 'p con un soplo de aire; en palabras inglesas suena como f'],
+    'ബ': ['b', 'b fuerte como en “bomba”, nunca suave como en “haba”'],
+    'ഭ': ['bh', 'b con un soplo de aire'],
+    'മ': ['m', 'm como en español'],
+    'യ': ['y', 'y suave como en “ya” o la i de “hielo”'],
+    'ര': ['r', 'r simple como en “pero” — nunca vibrante, ni siquiera al inicio de palabra'],
+    'ല': ['l', 'l como en español'],
+    'വ': ['v', 'entre una v labiodental (labio inferior con los dientes) y la u de “hueso”; no es la b española'],
+    'ശ': ['sh', 'sh como el “shh” para pedir silencio'],
+    'ഷ': ['ṣh', 'sh con la lengua doblada hacia atrás'],
+    'സ': ['s', 's como en español'],
+    'ഹ': ['h', 'h que SÍ se pronuncia: aspiración suave, como la j del Caribe o de Andalucía'],
+    'ള': ['ḷ', 'l retrofleja: lengua doblada hacia atrás'],
+    'ഴ': ['zh', 'sonido típico del malayalam: lengua muy doblada hacia atrás, entre una r inglesa y una l; no existe en español (Kozhikode, Alappuzha)'],
+    'റ': ['rr', 'r vibrante como en “perro”; doble (റ്റ) suena como una “tt” fuerte'],
+    'ഩ': ['n', 'n alveolar arcaica (casi no se usa)'],
+    'ഺ': ['t', 't alveolar arcaica (casi no se usa)'],
+    // vowels (independent letters; their signs share the entry)
+    'അ': ['a', 'a corta, un poco más cerrada que la española'],
+    'ആ': ['aa', 'a larga: “aa” (la duración cambia el significado)'],
+    'ഇ': ['i', 'i corta'],
+    'ഈ': ['ii', 'i larga: “ii”'],
+    'ഉ': ['u', 'u corta'],
+    'ഊ': ['uu', 'u larga: “uu”'],
+    'ഋ': ['ru', 'se lee “ru” con r simple'],
+    'ൠ': ['ruu', '“ruu” (muy raro)'],
+    'ഌ': ['lu', '“lu” (arcaico)'],
+    'ൡ': ['luu', '“luu” (arcaico)'],
+    'എ': ['e', 'e corta como en “mesa”'],
+    'ഏ': ['ee', 'e larga: “ee”'],
+    'ഐ': ['ai', 'ai como en “aire”'],
+    'ഒ': ['o', 'o corta'],
+    'ഓ': ['oo', 'o larga: “oo”'],
+    'ഔ': ['au', 'au como en “aula”'],
+    // modifiers
+    'ം': ['m', 'añade una m al final de la sílaba (മലയാളം = malayaaḷam)'],
+    'ഀ': ['m', 'forma antigua del anusvara: añade una m'],
+    'ഃ': ['h', 'una aspiración breve después de la vocal'],
+    'ഁ': ['n', 'nasaliza la vocal (raro)'],
+  };
+  const esOf = (c) => (ES[c] || [])[0];
+  const esHintOf = (c) => (ES[c] || [])[1];
+  Object.values(CONSONANTS).forEach((o) => { o.es = esOf(o.ch); o.hintEs = esHintOf(o.ch); });
+  Object.values(VOWELS).forEach((o) => { o.es = esOf(o.ch); o.hintEs = esHintOf(o.ch); });
+  Object.values(VOWEL_SIGNS).forEach((o) => { o.es = esOf(o.vowel); o.hintEs = esHintOf(o.vowel); });
+  Object.entries(MODIFIERS).forEach(([c, o]) => { o.es = esOf(c); o.hintEs = esHintOf(c); });
+
   const CHILLUS = {};
   Object.entries(CHILLU_BASE).forEach(([ch, base]) => {
     const b = CONSONANTS[base];
-    CHILLUS[ch] = { ch, base, iso: b.iso, ipa: b.ipa, casual: b.casual };
+    CHILLUS[ch] = { ch, base, iso: b.iso, ipa: b.ipa, casual: b.casual, es: b.es };
   });
 
   const isConsonant = (c) => c in CONSONANTS;
@@ -171,7 +241,7 @@
           cl.parts.push(part(VIRAMA, 'virama'), part(ZWJ, 'zwj'));
           cl.oldChillu = true;
           const last = CONSONANTS[cl.consonants[cl.consonants.length - 1]];
-          cl.chillu = { base: last.ch, iso: last.iso, ipa: last.ipa, casual: last.casual };
+          cl.chillu = { base: last.ch, iso: last.iso, ipa: last.ipa, casual: last.casual, es: last.es };
           i += 2;
           return finish();
         }
@@ -268,73 +338,69 @@
     return x.length === 1 ? x + x : x[0] + x;
   }
 
+  const KEYS = ['iso', 'casual', 'ipa', 'es'];
+  const empty = () => ({ iso: '', casual: '', ipa: '', es: '' });
+  const add = (acc, o) => { KEYS.forEach((k) => { acc[k] += (o && o[k]) || ''; }); return acc; };
+
+  // Consonant pairs whose sound is not just the sum of their parts
+  const SPECIAL_PAIRS = {
+    'നറ': { iso: 'nṟ', casual: 'nt', ipa: 'nt', es: 'nt' },
+    'ററ': { iso: 'ṟṟ', casual: 'tt', ipa: 'tt', es: 'tt' },
+    'കഷ': { iso: 'kṣ', casual: 'ksh', ipa: 'kʂ', es: 'kṣh' },
+    'ങങ': { iso: 'ṅṅ', casual: 'ng', ipa: 'ŋŋ', es: 'ng' },
+    'ഞഞ': { iso: 'ññ', casual: 'nj', ipa: 'ɲɲ', es: 'ññ' },
+  };
+
   function romanizeConsonants(cons, ctx) {
-    let iso = '', casual = '', ipa = '';
+    const acc = empty();
     for (let k = 0; k < cons.length; k++) {
       const a = cons[k], b = cons[k + 1];
       const A = CONSONANTS[a];
-      iso += A.iso;
-      if (a === 'ന' && b === 'റ') {
-        iso += CONSONANTS[b].iso; casual += 'nt'; ipa += 'nt'; k++;
-      } else if (a === 'റ' && b === 'റ') {
-        iso += 'ṟ'; casual += 'tt'; ipa += 'tt'; k++;
-      } else if (a === 'ക' && b === 'ഷ') {
-        iso += 'ṣ'; casual += 'ksh'; ipa += 'kʂ'; k++;
-      } else if (a === 'ങ' && b === 'ങ') {
-        iso += 'ṅ'; casual += 'ng'; ipa += 'ŋŋ'; k++;
-      } else if (a === 'ഞ' && b === 'ഞ') {
-        iso += 'ñ'; casual += 'nj'; ipa += 'ɲɲ'; k++;
+      const special = b && SPECIAL_PAIRS[a + b];
+      if (special) {
+        add(acc, special); k++;
       } else if (a === b) {
-        iso += A.iso; casual += doubleCasual(A.casual); ipa += A.ipa + A.ipa; k++;
+        add(acc, { iso: A.iso + A.iso, casual: doubleCasual(A.casual), ipa: A.ipa + A.ipa, es: doubleCasual(A.es) }); k++;
       } else {
-        casual += A.casual;
-        ipa += (a === 'ന' && k === 0 && ctx.wordInitial) ? 'n̪' : A.ipa;
+        add(acc, { iso: A.iso, casual: A.casual, es: A.es,
+          ipa: (a === 'ന' && k === 0 && ctx.wordInitial) ? 'n̪' : A.ipa });
       }
     }
-    return { iso, casual, ipa };
+    return acc;
   }
 
   function romanizeAkshara(cl, ctx) {
     ctx = ctx || {};
-    let iso = '', casual = '', ipa = '';
-    if (cl.orphan) {
-      const p = cl.parts[0];
-      const info = p.info || {};
-      return { iso: info.iso || '', casual: info.casual || '', ipa: info.ipa || '' };
-    }
-    if (cl.reph) { iso += 'r'; casual += 'r'; ipa += 'ɾ'; }
+    const acc = empty();
+    if (cl.orphan) return add(acc, cl.parts[0].info);
+    if (cl.reph) add(acc, { iso: 'r', casual: 'r', ipa: 'ɾ', es: 'r' });
 
     if (cl.vowel) {
-      iso += cl.vowel.iso; casual += cl.vowel.casual; ipa += cl.vowel.ipa;
+      add(acc, cl.vowel);
     } else if (cl.consonants.length && cl.oldChillu) {
       const lead = cl.consonants.slice(0, -1);
-      if (lead.length) {
-        const r = romanizeConsonants(lead, ctx);
-        iso += r.iso; casual += r.casual; ipa += r.ipa;
-      }
-      iso += cl.chillu.iso; casual += cl.chillu.casual; ipa += cl.chillu.ipa;
+      if (lead.length) add(acc, romanizeConsonants(lead, ctx));
+      add(acc, cl.chillu);
     } else if (cl.chillu) {
-      iso += cl.chillu.iso; casual += cl.chillu.casual; ipa += cl.chillu.ipa;
+      add(acc, cl.chillu);
     } else if (cl.consonants.length) {
-      const r = romanizeConsonants(cl.consonants, ctx);
-      iso += r.iso; casual += r.casual; ipa += r.ipa;
+      add(acc, romanizeConsonants(cl.consonants, ctx));
+      let v = null;
       if (cl.dead) {
-        if (ctx.wordFinal && !cl.explicitVirama) {
-          iso += 'ŭ'; casual += '(u)'; ipa += 'ɨ';
-        }
+        if (ctx.wordFinal && !cl.explicitVirama) v = { iso: 'ŭ', casual: '(u)', ipa: 'ɨ', es: '(u)' };
       } else if (cl.samvruthokaram) {
-        iso += 'ŭ'; casual += 'u'; ipa += 'ɨ';
+        v = { iso: 'ŭ', casual: 'u', ipa: 'ɨ', es: 'u' };
       } else if (cl.vsigns.length) {
-        const combined = cl.vsigns.length === 2 ? combineSigns(cl.vsigns) : VOWEL_SIGNS[cl.vsigns[0]];
-        iso += combined.iso; casual += combined.casual; ipa += combined.ipa;
+        v = cl.vsigns.length === 2 ? combineSigns(cl.vsigns) : VOWEL_SIGNS[cl.vsigns[0]];
       } else {
-        iso += 'a'; casual += 'a'; ipa += 'a';
+        v = { iso: 'a', casual: 'a', ipa: 'a', es: 'a' };
       }
+      // Spanish spelling: keep g hard before e/i (gue, gui)
+      if (v && /g$/.test(acc.es) && /^[ei]/.test(v.es)) acc.es += 'u';
+      add(acc, v);
     }
-    cl.mods.forEach((m) => {
-      iso += MODIFIERS[m].iso; casual += MODIFIERS[m].casual; ipa += MODIFIERS[m].ipa;
-    });
-    return { iso, casual, ipa };
+    cl.mods.forEach((m) => add(acc, MODIFIERS[m]));
+    return acc;
   }
 
   function combineSigns(signs) {
@@ -342,11 +408,7 @@
     for (const [s, pair] of Object.entries(SPLIT_PARTS)) {
       if (pair.join('') === key) return VOWEL_SIGNS[s];
     }
-    return {
-      iso: signs.map((s) => VOWEL_SIGNS[s].iso).join(''),
-      casual: signs.map((s) => VOWEL_SIGNS[s].casual).join(''),
-      ipa: signs.map((s) => VOWEL_SIGNS[s].ipa).join(''),
-    };
+    return signs.reduce((acc, s) => add(acc, VOWEL_SIGNS[s]), empty());
   }
 
   // ---------------------------------------------------------------------
@@ -450,6 +512,45 @@
     }
   }
 
+  function hintEs(p) {
+    switch (p.kind) {
+      case 'consonant': return `${p.info.hintEs}. Sola lleva una “a” inherente: ${p.info.es}a.`;
+      case 'vowel': case 'vsign': case 'mod': return p.info && p.info.hintEs;
+      case 'chillu': return `${CONSONANTS[p.info.base].hintEs}, sin ninguna vocal detrás.`;
+      case 'virama': return 'elimina la “a” inherente de la consonante anterior; así se juntan las consonantes.';
+      default: return '';
+    }
+  }
+
+  // Extra pronunciation tips for the tricky cases, per guide language
+  function soundTips(cl, ctx) {
+    const en = [], es = [];
+    const cons = cl.consonants;
+    for (let k = 0; k < cons.length - 1; k++) {
+      const pair = cons[k] + cons[k + 1];
+      if (pair === 'നറ') {
+        en.push('ന്റ sounds like “nt” (tongue on the gum ridge); many speakers say it closer to “nd”.');
+        es.push('ന്റ suena “nt” con la lengua en las encías (no en los dientes); muchos lo dicen casi como “nd”.');
+      } else if (pair === 'ററ') {
+        en.push('റ്റ is a hard “tt” like English t, not an r.');
+        es.push('റ്റ no es una r: suena como una “tt” fuerte, parecida a la t inglesa (lengua en las encías).');
+      } else if (cons[k] === cons[k + 1]) {
+        en.push(`Doubled ${cons[k]}: hold the consonant longer, as in Italian “notte”.`);
+        es.push(`${cons[k]} doble: mantén la consonante más tiempo, como en italiano “notte” o en “innato”. Cambia el significado.`);
+      }
+    }
+    if (cl.dead && ctx.wordFinal && !cl.explicitVirama) {
+      en.push('The final ് is a very short, unrounded “ŭ”, like the e in “the”.');
+      es.push('El ് final se lee como una “u” muy corta y sin redondear los labios (como decir “u” sonriendo). En palabras inglesas casi no se oye.');
+    }
+    const vs = cl.vsigns[0] && VOWEL_SIGNS[cl.vsigns[0]];
+    const v = cl.vowel || vs;
+    if (v && ['ā', 'ī', 'ū', 'ē', 'ō'].includes(v.iso)) {
+      es.push(`Vocal larga (${v.es}): dura el doble que en español. En malayalam la duración distingue palabras.`);
+    }
+    return { en, es };
+  }
+
   // ---------------------------------------------------------------------
   // Top-level analysis
   // ---------------------------------------------------------------------
@@ -477,12 +578,14 @@
         Object.assign(cl, romanizeAkshara(cl, ctx));
         cl.notes = explain(cl, ctx);
         cl.steps = buildSteps(cl);
-        cl.described = cl.parts.map((p) => Object.assign({ ch: p.ch, code: p.code, kind: p.kind }, describePart(p)));
+        cl.described = cl.parts.map((p) => Object.assign({ ch: p.ch, code: p.code, kind: p.kind, es: p.info && p.info.es, hintEs: hintEs(p) }, describePart(p)));
+        cl.tips = soundTips(cl, ctx);
       });
       it.text = it.aksharas.map((a) => a.text).join('');
       it.iso = it.aksharas.map((a) => a.iso).join('');
       it.casual = it.aksharas.map((a) => a.casual).join('');
       it.ipa = it.aksharas.map((a) => a.ipa).join('');
+      it.es = it.aksharas.map((a) => a.es).join('');
       it.syllables = it.aksharas.map((a) => a.text).join(' · ');
     });
 
@@ -497,6 +600,7 @@
       iso: join('iso'),
       casual: join('casual'),
       ipa: join('ipa'),
+      es: join('es'),
     };
   }
 

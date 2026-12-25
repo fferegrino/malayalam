@@ -37,6 +37,12 @@
     border-radius: 999px; padding: 4px 12px; cursor: pointer; text-decoration: none; font-size: 14px;
   }
   button:hover, .btn:hover { border-color: var(--accent); }
+  .guide { display: flex; align-items: center; gap: 0; margin: 0 0 10px; font-size: 13px; }
+  .guide .lbl { color: var(--muted); margin-right: 8px; }
+  .guide button { border-radius: 0; padding: 3px 12px; }
+  .guide button:first-of-type { border-radius: 999px 0 0 999px; }
+  .guide button:last-of-type { border-radius: 0 999px 999px 0; margin-left: -1px; }
+  .guide button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   .examples button { font-family: var(--ml); font-size: 16px; }
 
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; }
@@ -111,6 +117,10 @@
   <h1>Malayalam glyph explorer <span class="ml">മലയാളം</span></h1>
   <p class="sub">Paste Malayalam text to see how each written syllable is built, how it sounds and how it is transliterated.</p>
 
+  <div class="guide" role="group" aria-label="Pronunciation guide">
+    <span class="lbl">Pronunciation guide:</span>
+    <button data-lang="en">English</button><button data-lang="es">Español</button>
+  </div>
   <textarea id="input" class="ml" placeholder="ക്ലിന്റ്" spellcheck="false" aria-label="Malayalam text"></textarea>
   <div class="examples" id="examples"><span class="lbl">Try:</span></div>
 
@@ -167,9 +177,22 @@
     if (b) speak(b.dataset.speak);
   });
 
+  // ---- pronunciation guide language ----
+  let lang = localStorage.getItem('ml-lang') === 'es' ? 'es' : 'en';
+  const say = (o) => (lang === 'es' ? o.es : o.casual) || '—';   // main respelling
+  const hintOf = (d) => (lang === 'es' ? d.hintEs : d.hint);
+  function setLang(l) {
+    lang = l;
+    localStorage.setItem('ml-lang', l);
+    document.querySelectorAll('.guide button').forEach((b) => b.classList.toggle('on', b.dataset.lang === l));
+    render();
+    chart();
+  }
+  document.querySelectorAll('.guide button').forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
+
   // ---- rendering ----
   function partHTML(d) {
-    const title = [d.role, d.sound && `sound /${d.sound}/`, d.hint, d.code].filter(Boolean).join(' — ');
+    const title = [d.role, d.sound && `sound /${d.sound}/`, hintOf(d), d.code].filter(Boolean).join(' — ');
     return `<div class="pt ${d.kind}" title="${esc(title)}">
       <span class="g">${esc(d.display)}</span>
       <span class="l">${esc(d.label)}</span>
@@ -178,10 +201,13 @@
   }
 
   function hintsHTML(ak) {
-    const items = ak.described.filter((d) => d.hint && (d.kind === 'consonant' || d.kind === 'vowel' || d.kind === 'vsign' || d.kind === 'chillu'));
-    if (!items.length) return '';
-    return `<details class="hint"><summary>How to say the sounds</summary><ul>${
-      items.map((d) => `<li>${mlWrap(d.display)} <b>${esc(d.label)}</b> /${esc(d.sound)}/ — ${mlWrap(d.hint)}</li>`).join('')
+    const items = ak.described.filter((d) => hintOf(d) && (d.kind === 'consonant' || d.kind === 'vowel' || d.kind === 'vsign' || d.kind === 'chillu'));
+    const tips = lang === 'es' ? ak.tips.es : [];
+    if (!items.length && !tips.length) return '';
+    const label = (d) => (lang === 'es' && d.es ? d.es : d.label);
+    return `<details class="hint"${lang === 'es' ? ' open' : ''}><summary>${lang === 'es' ? 'Cómo se pronuncia' : 'How to say the sounds'}</summary><ul>${
+      items.map((d) => `<li>${mlWrap(d.display)} <b>${esc(label(d))}</b> /${esc(d.sound)}/ — ${mlWrap(hintOf(d))}</li>`).join('') +
+      tips.map((t) => `<li>${mlWrap(t)}</li>`).join('')
     }</ul></details>`;
   }
 
@@ -193,7 +219,7 @@
     return `<div class="ak">
       <div class="ak-top">
         <div class="ak-glyph">${esc(ak.text)}</div>
-        <div class="ak-rom"><b>${esc(ak.casual || '—')}</b><span>ISO ${esc(ak.iso)} · IPA /${esc(ak.ipa)}/</span></div>
+        <div class="ak-rom"><b>${esc(say(ak))}</b><span>ISO ${esc(ak.iso)} · IPA /${esc(ak.ipa)}/</span></div>
       </div>
       ${steps}
       <div class="parts">${ak.described.map(partHTML).join('<span class="plus">+</span>')}</div>
@@ -206,7 +232,7 @@
     return `<section class="word">
       <div class="word-head">
         <div class="glyph">${esc(w.text)}</div>
-        <div class="rom"><b>${esc(w.casual)}</b><small>ISO ${esc(w.iso)} · IPA /${esc(w.ipa)}/</small></div>
+        <div class="rom"><b>${esc(say(w))}</b><small>${lang === 'es' ? `Manglish ${esc(w.casual)} · ` : ''}ISO ${esc(w.iso)} · IPA /${esc(w.ipa)}/</small></div>
         ${w.aksharas.length > 1 ? `<div class="syl" title="Written syllables (aksharas)">${esc(w.syllables)}</div>` : ''}
         <div class="actions">${listenHTML(w.text)}</div>
       </div>
@@ -226,6 +252,7 @@
     }
     const summary = words.length > 1 || r.items.some((i) => i.type === 'digit') ? `<div class="panel"><dl class="rows">
         <dt>Text</dt><dd class="big ml">${esc(text.trim())}</dd>
+        ${lang === 'es' ? `<dt>Suena como</dt><dd>${esc(r.es.trim())}</dd>` : ''}
         <dt>Casual</dt><dd>${esc(r.casual.trim())}</dd>
         <dt>ISO 15919</dt><dd>${esc(r.iso.trim())}</dd>
         <dt>IPA (approx.)</dt><dd>/${esc(r.ipa.trim())}/</dd>
@@ -237,7 +264,9 @@
       <span><i style="background:var(--virama)"></i>virama ്</span>
       <span><i style="background:var(--chillu)"></i>chillu</span>
       <span><i style="background:var(--mod)"></i>ം ഃ modifiers</span>
-      <span>Hover a part for details. “(u)” = the faint final ŭ.</span>
+      <span>${lang === 'es'
+        ? 'Pasa el ratón sobre una parte para ver detalles. “(u)” = la ŭ final muy corta. Vocales dobles (aa, ii, oo) = vocales largas; ṭ ḍ ṇ ḷ = lengua doblada hacia atrás.'
+        : 'Hover a part for details. “(u)” = the faint final ŭ.'}</span>
     </div>`;
     out.innerHTML = summary + legend + words.map(wordHTML).join('');
   }
@@ -260,8 +289,8 @@
     const cells = COMBO_MARKS.map((m) => {
       const s = base + m;
       const ak = M.analyze(s).items[0].aksharas[0];
-      const title = m === '്' ? 'virama: no vowel (at the end of a word it is read as a short ŭ)' : `${s} = ${ak.iso} (casual: ${ak.casual})`;
-      return cell(s, ak.iso, '', s, { small: ak.casual, title });
+      const title = m === '്' ? 'virama: no vowel (at the end of a word it is read as a short ŭ)' : `${s} = ${ak.iso} (${lang === 'es' ? 'suena como' : 'casual'}: ${say(ak)})`;
+      return cell(s, ak.iso, '', s, { small: say(ak), title });
     }).join('');
     return `<div class="combos"><div class="combos-head"><span class="ml">${esc(base)}</span> + vowels — click one to add it</div><div class="chart">${cells}</div></div>`;
   }
@@ -312,6 +341,7 @@
     input.focus();
   });
 
+  document.querySelectorAll('.guide button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
   chart();
   input.value = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : (localStorage.getItem('ml-text') || 'ക്ലിന്റ്');
   render();

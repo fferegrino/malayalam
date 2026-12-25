@@ -35,4 +35,4 @@ Two files, loaded via a classic `<script>` tag (no modules, so `file://` works):
 
 ## Deploying
 
-Every push to `main` runs `.github/workflows/deploy.yml`: it smoke-tests the engine in Node, publishes `index.html` + `malayalam.js` to GitHub Pages (https://fferegrino.github.io/malayalam/), and creates a GitHub release tagged `v<run number>` with the site zipped as an asset. Only those two files are deployed, so add any new site file to the "Assemble site" step.
+Every push to `main` runs `.github/workflows/deploy.yml`: it smoke-tests the engine in Node, publishes `index.html` + `malayalam.js` to GitHub Pages (https://malayalam.feregri.no, custom domain set in the repo Pages settings), and creates a GitHub release tagged `v<run number>` with the site zipped as an asset. Only those two files are deployed, so add any new site file to the "Assemble site" step.

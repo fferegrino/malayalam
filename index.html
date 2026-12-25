@@ -112,6 +112,22 @@
   .chart-title { font-size: 13px; color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
   .empty { color: var(--muted); text-align: center; padding: 30px; }
   footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+
+  .latin { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; }
+  .latin label { color: var(--muted); font-size: 13px; }
+  .latin input {
+    flex: 1 1 220px; font: inherit; font-size: 17px; padding: 6px 12px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink);
+  }
+  .latin input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  details.keys { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+  details.keys summary { cursor: pointer; }
+  details.keys p { margin: 6px 0; }
+  .keygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 4px; margin: 4px 0 10px; }
+  .key { border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; background: var(--panel); display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .key code { font-size: 13px; color: var(--ink); }
+  .key .ml { font-size: 18px; color: var(--ink); }
+
 </style>
 </head>
 <body>
@@ -122,6 +138,11 @@
   <div class="guide" role="group" aria-label="Pronunciation guide">
     <span class="lbl">Pronunciation guide:</span>
     <button data-lang="en">English</button><button data-lang="es">Español</button>
+  </div>
+  <div class="latin">
+    <label for="latin">No Malayalam keyboard? Type it in Manglish:</label>
+    <input id="latin" placeholder="malayaaLam" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <details class="keys"><summary>Key chart</summary><div id="keys"></div></details>
   </div>
   <textarea id="input" class="ml" placeholder="ക്ലിന്റ്" spellcheck="false" aria-label="Malayalam text"></textarea>
   <div class="examples" id="examples"><span class="lbl">Try:</span></div>
@@ -143,7 +164,7 @@
 (() => {
   const M = window.Malayalam;
   const $ = (s) => document.querySelector(s);
-  const input = $('#input'), out = $('#out');
+  const input = $('#input'), out = $('#out'), latin = $('#latin');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // wrap runs of Malayalam inside explanatory text so they use the Malayalam font
   const mlWrap = (s) => esc(s).replace(/[ഀ-ൿ◌‌‍]+/g, (m) => `<span class="ml">${m}</span>`);
@@ -153,7 +174,7 @@
   EXAMPLES.forEach((w) => {
     const b = document.createElement('button');
     b.textContent = w;
-    b.onclick = () => { input.value = w; render(); };
+    b.onclick = () => { input.value = w; latin.value = ''; render(); };
     ex.appendChild(b);
   });
 
@@ -295,7 +316,19 @@
   }
 
   let t;
-  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 120); });
+  input.addEventListener('input', () => { latin.value = ''; clearTimeout(t); t = setTimeout(render, 120); });
+
+  // ---- Manglish input (Latin → Malayalam) ----
+  latin.addEventListener('input', () => {
+    input.value = M.fromLatin(latin.value);
+    clearTimeout(t); t = setTimeout(render, 120);
+  });
+  $('#keys').innerHTML = `<p>Each key turns into the letter on the right. Capitals matter: they mark long vowels and the “curled-tongue” letters.</p>${
+    M.LATIN_GROUPS.map(([name, rows]) => `<div class="chart-title">${esc(name)}</div><div class="keygrid">${rows.map(([keys, val]) => {
+      const ml = typeof val === 'string' ? val : Array.isArray(val) ? val.join(M.VIRAMA) : val.m ? val.m : val.v + (val.s ? ' ക' + val.s : '');
+      return `<div class="key"><code>${esc(keys.split(' ').join(' / '))}</code><span class="ml">${esc(ml)}</span></div>`;
+    }).join('')}</div>`).join('')
+  }<p>${mlWrap('At the end of a word, n N r l L become chillus (ൻ ൺ ർ ൽ ൾ) and m becomes ം; any other consonant gets a virama ്. Add _ to keep the virama instead (pEr_ = പേര്), or ~ to force a chillu or ം inside a word (sam~bhavam = സംഭവം). Between vowels ng and nj are doubled (njangaL = ഞങ്ങൾ, manja = മഞ്ഞ).')}</p>`;
 
   // ---- alphabet chart ----
   function cell(g, label, sub, insert, extra) {
@@ -360,6 +393,7 @@
     const c = e.target.closest('[data-insert]');
     if (!c) return;
     input.value += c.dataset.insert;
+    latin.value = '';
     render();
     input.focus();
   });

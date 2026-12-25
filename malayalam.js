@@ -604,8 +604,113 @@
     };
   }
 
+  // ---------------------------------------------------------------------
+  // Latin → Malayalam (a Mozhi-style phonetic keyboard)
+  // ---------------------------------------------------------------------
+
+  // [keys, value, label] — value is one consonant, an array (a cluster joined by
+  // virama), or {v, s} for a vowel (independent letter, sign after a consonant).
+  // Case matters: capitals mark long vowels and retroflex/special letters.
+  const LATIN_GROUPS = [
+    ['Vowels', [
+      ['a', { v: 'അ', s: '' }], ['aa A', { v: 'ആ', s: 'ാ' }],
+      ['i', { v: 'ഇ', s: 'ി' }], ['ii ee I', { v: 'ഈ', s: 'ീ' }],
+      ['u', { v: 'ഉ', s: 'ു' }], ['uu oo U', { v: 'ഊ', s: 'ൂ' }],
+      ['R^', { v: 'ഋ', s: 'ൃ' }],
+      ['e', { v: 'എ', s: 'െ' }], ['E', { v: 'ഏ', s: 'േ' }], ['ai', { v: 'ഐ', s: 'ൈ' }],
+      ['o', { v: 'ഒ', s: 'ൊ' }], ['O', { v: 'ഓ', s: 'ോ' }], ['au ou', { v: 'ഔ', s: 'ൗ' }],
+    ]],
+    ['Consonants', [
+      ['k c', 'ക'], ['kh', 'ഖ'], ['g', 'ഗ'], ['gh', 'ഘ'], ['ng', 'ങ'],
+      ['ch', 'ച'], ['chh Ch', 'ഛ'], ['j', 'ജ'], ['jh', 'ഝ'], ['nj', 'ഞ'],
+      ['T t', 'ട'], ['Th', 'ഠ'], ['D', 'ഡ'], ['Dh', 'ഢ'], ['N', 'ണ'],
+      ['th', 'ത'], ['thh', 'ഥ'], ['d', 'ദ'], ['dh', 'ധ'], ['n', 'ന'],
+      ['p', 'പ'], ['ph f', 'ഫ'], ['b', 'ബ'], ['bh', 'ഭ'], ['m', 'മ'],
+      ['y', 'യ'], ['r', 'ര'], ['l', 'ല'], ['v w', 'വ'],
+      ['S z', 'ശ'], ['sh', 'ഷ'], ['s', 'സ'], ['h', 'ഹ'],
+      ['L', 'ള'], ['zh', 'ഴ'], ['R', 'റ'],
+    ]],
+    ['Special pairs', [
+      ['nt', ['ന', 'റ']], ['tt', ['റ', 'റ']], ['TT', ['ട', 'ട']], ['tth', ['ത', 'ത']], ['cch', ['ച', 'ച']],
+      ['nth', ['ന', 'ത']], ['ngng nng', ['ങ', 'ങ']], ['njnj nnj', ['ഞ', 'ഞ']], ['x', ['ക', 'സ']],
+    ]],
+    ['Signs', [['H', { m: 'ഃ' }]]],
+  ];
+  const LATIN = {};
+  LATIN_GROUPS.forEach(([, rows]) => rows.forEach(([keys, val]) => {
+    keys.split(' ').forEach((k) => { LATIN[k] = val; });
+  }));
+  // Capitals with no meaning of their own (e.g. at the start of a sentence) read as lowercase
+  'BCFGJKMPVWY'.split('').forEach((c) => { if (!(c in LATIN)) LATIN[c] = LATIN[c.toLowerCase()]; });
+  const LATIN_MAX = Math.max(...Object.keys(LATIN).map((k) => k.length));
+  const CHILLU_OF = {};
+  Object.entries(CHILLU_BASE).forEach(([ch, base]) => { if ('ണനരലള'.includes(base)) CHILLU_OF[base] = ch; });
+  const LATIN_VOWEL_START = /^(a|i|u|e|o|A|I|U|E|O|R\^)/;
+
+  function fromLatin(text) {
+    let out = '';
+    let pending = false; // last output is a consonant still waiting for its vowel
+    const lastChar = () => Array.from(out).pop();
+    const replaceLast = (c) => { out = Array.from(out).slice(0, -1).join('') + c; };
+    // the pending consonant is alone (no cluster before it), so it may become a chillu or ം
+    const standalone = () => { const a = Array.from(out); return a[a.length - 2] !== VIRAMA; };
+    const endWord = () => {
+      if (!pending) return;
+      const c = lastChar();
+      if (CHILLU_OF[c] && standalone()) replaceLast(CHILLU_OF[c]);
+      else if (c === 'മ' && standalone()) replaceLast('ം');
+      else out += VIRAMA;
+      pending = false;
+    };
+    const consonant = (c) => {
+      if (pending) {
+        // r before another consonant is written as the chillu ർ (കർമ്മം, എല്ലാർക്കും)
+        if (lastChar() === 'ര' && !'യവര'.includes(c) && standalone()) replaceLast('ർ');
+        else out += VIRAMA;
+      }
+      out += c;
+      pending = true;
+    };
+
+    let i = 0;
+    while (i < text.length) {
+      let key = null;
+      for (let len = Math.min(LATIN_MAX, text.length - i); len > 0; len--) {
+        if (text.substr(i, len) in LATIN) { key = text.substr(i, len); break; }
+      }
+      const ch = text[i];
+      if (!key) {
+        if (ch === '~' && pending) { // force a chillu (or ം after m)
+          const c = lastChar();
+          const forced = CHILLU_OF[c] || (c === 'മ' ? 'ം' : null);
+          if (forced) { replaceLast(forced); pending = false; } else endWord();
+        } else if (ch === '_' && pending) { // force a virama: പേര് = pEr_
+          out += VIRAMA; pending = false;
+        } else {
+          endWord();
+          out += ch;
+        }
+        i++;
+        continue;
+      }
+      let val = LATIN[key];
+      i += key.length;
+      // "ng"/"nj" between vowels is almost always doubled: ഞങ്ങൾ (njangaL), മഞ്ഞ (manja)
+      if ((key === 'ng' || key === 'nj') && out && !/\s$/.test(out) && LATIN_VOWEL_START.test(text.slice(i))) {
+        val = [val, val];
+      }
+      if (typeof val === 'string') consonant(val);
+      else if (Array.isArray(val)) val.forEach(consonant);
+      else if (val.m) { if (pending) pending = false; out += val.m; }
+      else if (pending) { out += val.s; pending = false; }
+      else out += val.v;
+    }
+    endWord();
+    return out;
+  }
+
   const api = {
-    analyze, tokenize,
+    analyze, tokenize, fromLatin, LATIN_GROUPS,
     CONSONANT_ROWS, VOWEL_ROWS, CONSONANTS, VOWELS, VOWEL_SIGNS, CHILLUS, MODIFIERS,
     DOTTED, VIRAMA,
   };

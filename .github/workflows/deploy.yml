@@ -23,8 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Smoke-test the engine
-        run: node -e 'const M=require("./malayalam.js"); const r=M.analyze("ക്ലിന്റ്"); if (r.iso !== "klinṟŭ") { console.error(r); process.exit(1) }'
+      - name: Test the engine
+        run: node test.js
 
       - name: Assemble site
         run: |

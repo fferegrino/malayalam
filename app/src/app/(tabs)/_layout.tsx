@@ -20,6 +20,7 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Explore', tabBarIcon: icon('🔍') }} />
+      <Tabs.Screen name="dictionary" options={{ title: 'Dictionary', tabBarIcon: icon('📖') }} />
       <Tabs.Screen name="alphabet" options={{ title: 'Alphabet', tabBarIcon: icon('അ') }} />
       <Tabs.Screen name="write" options={{ title: 'Write', tabBarIcon: icon('✍️') }} />
     </Tabs>

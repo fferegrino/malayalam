@@ -36,6 +36,14 @@ Two files, loaded via a classic `<script>` tag (no modules, so `file://` works):
 - **Offline:** `sw.js` is network-first with a cache fallback. Bump `CACHE` and its `FILES` list when site files change. `manifest.webmanifest` uses `icon-192.png` / `icon-512.png`, rendered from `favicon.svg`.
 - **Speech:** uses `speechSynthesis` with an installed `ml-*` voice if there is one, otherwise links out to Google Translate.
 
+## Dictionary
+
+English → Malayalam, from the E.K. Kurup corpus (Olam, CC BY-SA 4.0: keep the credit visible wherever it is shown, and see `dictionary/README.md`).
+
+- **`dictionary/build.js`** turns the source `ekkurup.yml` into the committed `dictionary/ekkurup.json` (about 10 MB). It uses a small hand-written parser, checked against js-yaml. It trims Malayalam synonym groups to 5 words and English ones to 8, replaces the colon-for-visarga (`:` → `ഃ`), and drops homograph numbers (`bank-1`).
+- **`dictionary.js`** is pure search, packaged like `malayalam.js` (`window.MalayalamDictionary` / `module.exports`). `createDictionary(data).search(q)` ranks matches in this order: exact headword, the first 5 prefix matches, English synonyms (ranked by how early the word appears in an entry's synonym list), remaining prefix matches, then phrases containing the word. `test.js` covers it.
+- **In the app**, the data loads lazily through `app/src/lib/dictionary-data.ts`. Metro's dev server can't lazy-load a file outside the project root directly, so keep that indirection. The Dictionary tab (`?q=` pre-fills the search) links each Malayalam word to `word/[text]`, which reuses the explorer's `WordCard`. The website doesn't use the dictionary yet.
+
 ## Expo app (`app/`)
 
 A React Native + Expo Router app for iOS, Android and web, in progress (Explore and Alphabet ported; Write is a placeholder). It imports the root `malayalam.js` unchanged through `app/src/lib/malayalam.ts`, which adds TypeScript types, so the engine stays the single source of truth. `app/metro.config.js` adds the repo root to `watchFolders` so Metro can reach that file. Routes are in `app/src/app/`, shared UI in `app/src/components/`, and theme, settings (AsyncStorage, same `ml-*` keys), and speech (`expo-speech`) in `app/src/lib/`. From `app/`, run `npm start`, `npm run web`, `npm run typecheck`, and `npm run build:web` (output goes to `dist/`, a single-page app). Follow `app/AGENTS.md`: install packages with `npx @expo/agent-cli install`, and never hand-edit `ios/` or `android/`. The app is not deployed yet.

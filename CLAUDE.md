@@ -36,6 +36,10 @@ Two files, loaded via a classic `<script>` tag (no modules, so `file://` works):
 - **Offline:** `sw.js` is network-first with a cache fallback. Bump `CACHE` and its `FILES` list when site files change. `manifest.webmanifest` uses `icon-192.png` / `icon-512.png`, rendered from `favicon.svg`.
 - **Speech:** uses `speechSynthesis` with an installed `ml-*` voice if there is one, otherwise links out to Google Translate.
 
+## Expo app (`app/`)
+
+A React Native + Expo Router app for iOS, Android and web, in progress (Explore and Alphabet ported; Write is a placeholder). It imports the root `malayalam.js` unchanged through `app/src/lib/malayalam.ts`, which adds TypeScript types, so the engine stays the single source of truth. `app/metro.config.js` adds the repo root to `watchFolders` so Metro can reach that file. Routes are in `app/src/app/`, shared UI in `app/src/components/`, and theme, settings (AsyncStorage, same `ml-*` keys), and speech (`expo-speech`) in `app/src/lib/`. From `app/`, run `npm start`, `npm run web`, `npm run typecheck`, and `npm run build:web` (output goes to `dist/`, a single-page app). Follow `app/AGENTS.md`: install packages with `npx @expo/agent-cli install`, and never hand-edit `ios/` or `android/`. The app is not deployed yet.
+
 ## Deploying
 
 Every push to `main` runs `.github/workflows/deploy.yml`: it runs `node test.js`, publishes `index.html`, `malayalam.js`, `sw.js`, `manifest.webmanifest` and the icons (`favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) to GitHub Pages (https://malayalam.feregri.no, custom domain set in the repo Pages settings), and creates a GitHub release tagged `v<run number>` with the site zipped as an asset. Only those files are deployed, so add any new site file to the "Assemble site" step (and to `FILES` in `sw.js`).

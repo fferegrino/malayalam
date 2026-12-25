@@ -11,6 +11,7 @@
     --bg: #faf8f4; --panel: #ffffff; --ink: #1f1d1a; --muted: #6b665e; --line: #e6e1d8;
     --accent: #0f7b6c; --accent-soft: #e3f2ef;
     --consonant: #2b6cb0; --vsign: #b7461f; --virama: #7b4bb7; --mod: #8a6d00; --chillu: #0f7b6c;
+    --ok: #1f7a3a; --ok-soft: #e4f3e8; --bad: #b42318; --bad-soft: #fbe9e7;
     --ml: "Noto Sans Malayalam", "Malayalam Sangam MN", "Malayalam MN", "Manjari", "Kartika", sans-serif;
   }
   @media (prefers-color-scheme: dark) {
@@ -18,6 +19,7 @@
       --bg: #161513; --panel: #201f1c; --ink: #ece8e1; --muted: #a39d93; --line: #34312c;
       --accent: #4fc1ae; --accent-soft: #1d3530;
       --consonant: #7fb2ef; --vsign: #f08a63; --virama: #b994ec; --mod: #e0c35a; --chillu: #4fc1ae;
+      --ok: #6fcf8a; --ok-soft: #1d3324; --bad: #f2877b; --bad-soft: #3a201d;
     }
   }
   * { box-sizing: border-box; }
@@ -113,6 +115,10 @@
   .empty { color: var(--muted); text-align: center; padding: 30px; }
   footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
 
+  nav.top { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 16px; font-size: 14px; }
+  nav.top button { border: 0; background: none; padding: 0; color: var(--accent); border-radius: 0; }
+  nav.top button:hover { text-decoration: underline; }
+
   .latin { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; }
   .latin label { color: var(--muted); font-size: 13px; }
   .latin input {
@@ -128,12 +134,47 @@
   .key code { font-size: 13px; color: var(--ink); }
   .key .ml { font-size: 18px; color: var(--ink); }
 
+  .quiz-bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .quiz-bar .guide { margin: 0; flex-wrap: wrap; row-gap: 4px; }
+  .quiz-score { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .q-glyph { font-family: var(--ml); font-size: 84px; line-height: 1.35; text-align: center; margin-top: 10px; }
+  .q-prompt { text-align: center; color: var(--muted); margin-bottom: 14px; }
+  .q-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; max-width: 680px; margin: 0 auto; }
+  .q-opt { border-radius: 10px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
+  .q-opt b { font-size: 20px; font-weight: 600; }
+  .q-opt small { color: var(--muted); font-size: 12px; }
+  .q-opt kbd { position: absolute; top: 4px; left: 8px; font: 11px system-ui; color: var(--muted); }
+  .q-opt.right { border-color: var(--ok); background: var(--ok-soft); }
+  .q-opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .q-opt:disabled { cursor: default; color: var(--ink); }
+  .q-opt:disabled:not(.right):not(.wrong) { opacity: .55; }
+  .q-type { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .q-type input {
+    font: inherit; font-size: 20px; padding: 6px 12px; width: min(320px, 100%);
+    border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink);
+  }
+  .q-type input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .q-feedback { max-width: 680px; margin: 16px auto 0; border-top: 1px solid var(--line); padding-top: 12px; }
+  .q-verdict { font-weight: 600; margin-bottom: 6px; }
+  .q-verdict.right { color: var(--ok); } .q-verdict.wrong { color: var(--bad); }
+  .q-answer { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+  .q-answer .ml { font-size: 28px; }
+  .q-answer b { font-size: 18px; }
+  .q-answer small { color: var(--muted); }
+  .q-meaning { font-style: italic; }
+  .q-break { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0; }
+  .q-break .parts { margin: 0; }
+  .q-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 </style>
 </head>
 <body>
 <main>
   <h1>Malayalam glyph explorer <span class="ml">മലയാളം</span></h1>
   <p class="sub">Paste Malayalam text to see how each written syllable is built, how it sounds and how it is transliterated.</p>
+  <nav class="top" aria-label="Sections">
+    <button data-goto="input">Analyzer</button><button data-goto="quiz">Reading quiz</button><button data-goto="alphabet">Alphabet</button>
+  </nav>
 
   <div class="guide" role="group" aria-label="Pronunciation guide">
     <span class="lbl">Pronunciation guide:</span>
@@ -149,9 +190,13 @@
 
   <div id="out"></div>
 
-  <h2>Alphabet reference</h2>
+  <h2 id="alphabet">Alphabet reference</h2>
   <p class="sub">Click a vowel or sign to add it to the box above. Click a consonant to see it combined with every vowel, then click a combination to add it.</p>
   <div id="chart"></div>
+
+  <h2 id="quiz">Reading quiz</h2>
+  <p class="sub">See a letter or word and say how it reads. Questions you miss come back a few turns later. Keys: 1–4 to answer, Enter for the next one.</p>
+  <div class="panel" id="quiz-box"></div>
 
   <footer>
     Transliteration follows ISO 15919. “Casual” is the informal Manglish spelling people use in chats.
@@ -199,7 +244,7 @@
     const fail = () => {
       if (started || utterance !== u) return;
       synth.cancel(); utterance = null;
-      voiceFailed = true; render();
+      voiceFailed = true; render(); drawQuiz();
     };
     u.onstart = u.onend = () => { started = true; };
     u.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') fail(); };
@@ -228,11 +273,12 @@
   function setLang(l) {
     lang = l;
     localStorage.setItem('ml-lang', l);
-    document.querySelectorAll('.guide button').forEach((b) => b.classList.toggle('on', b.dataset.lang === l));
+    document.querySelectorAll('.guide button[data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === l));
     render();
     chart();
+    drawQuiz();
   }
-  document.querySelectorAll('.guide button').forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
+  document.querySelectorAll('.guide button[data-lang]').forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
 
   // ---- rendering ----
   function partHTML(d) {
@@ -330,6 +376,11 @@
     }).join('')}</div>`).join('')
   }<p>${mlWrap('At the end of a word, n N r l L become chillus (ൻ ൺ ർ ൽ ൾ) and m becomes ം; any other consonant gets a virama ്. Add _ to keep the virama instead (pEr_ = പേര്), or ~ to force a chillu or ം inside a word (sam~bhavam = സംഭവം). Between vowels ng and nj are doubled (njangaL = ഞങ്ങൾ, manja = മഞ്ഞ).')}</p>`;
 
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-goto]');
+    if (g) document.getElementById(g.dataset.goto).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
   // ---- alphabet chart ----
   function cell(g, label, sub, insert, extra) {
     extra = extra || {};
@@ -398,8 +449,197 @@
     input.focus();
   });
 
-  document.querySelectorAll('.guide button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
+  // ---- reading quiz ----
+  const QUIZ_SIGNS = ['', 'ാ', 'ി', 'ീ', 'ു', 'ൂ', 'ൃ', 'െ', 'േ', 'ൈ', 'ൊ', 'ോ', 'ൗ'];
+  const CLUSTER_SIGNS = ['', 'ാ', 'ി', 'ു', 'െ', 'േ', 'ോ'];
+  const CLUSTERS = ['ക്ക', 'ങ്ങ', 'ച്ച', 'ഞ്ഞ', 'ട്ട', 'ണ്ണ', 'ത്ത', 'ന്ന', 'പ്പ', 'മ്മ', 'യ്യ', 'ല്ല', 'വ്വ', 'ള്ള', 'റ്റ', 'ന്റ',
+    'ക്ഷ', 'ങ്ക', 'ഞ്ച', 'ണ്ട', 'ന്ത', 'ന്ദ', 'മ്പ', 'ക്ര', 'പ്ര', 'ത്ര', 'ദ്ര', 'ഗ്ര', 'ബ്ര', 'ശ്ര', 'ക്ല', 'പ്ല', 'ക്യ', 'ത്യ',
+    'സ്ത', 'സ്ക', 'സ്ഥ', 'സ്വ', 'ക്ത', 'ഷ്ട', 'ദ്ധ', 'ന്ധ', 'ജ്ഞ', 'ച്ഛ', 'ഹ്മ'];
+  const QUIZ_CHILLUS = ['ൺ', 'ൻ', 'ർ', 'ൽ', 'ൾ'];
+  // [word, English, Spanish]
+  const WORDS = [
+    ['അമ്മ', 'mother', 'madre'], ['അച്ഛൻ', 'father', 'padre'], ['വെള്ളം', 'water', 'agua'], ['ചോറ്', 'cooked rice', 'arroz cocido'],
+    ['വീട്', 'house', 'casa'], ['പൂച്ച', 'cat', 'gato'], ['നായ', 'dog', 'perro'], ['മീൻ', 'fish', 'pescado'], ['പാൽ', 'milk', 'leche'],
+    ['ചായ', 'tea', 'té'], ['കാപ്പി', 'coffee', 'café'], ['നന്ദി', 'thank you', 'gracias'], ['നമസ്കാരം', 'hello (formal)', 'hola (formal)'],
+    ['ഇല്ല', 'no / there isn’t', 'no / no hay'], ['ഉണ്ട്', 'there is / have', 'hay / tener'], ['അതെ', 'yes', 'sí'],
+    ['വേണം', 'want / need', 'quiero / hace falta'], ['വേണ്ട', 'don’t want', 'no quiero'], ['എന്ത്', 'what', 'qué'],
+    ['എവിടെ', 'where', 'dónde'], ['എപ്പോൾ', 'when', 'cuándo'], ['ആര്', 'who', 'quién'], ['എത്ര', 'how much / how many', 'cuánto'],
+    ['ഞാൻ', 'I', 'yo'], ['നീ', 'you (informal)', 'tú'], ['അവൻ', 'he', 'él'], ['അവൾ', 'she', 'ella'], ['ഞങ്ങൾ', 'we (not including you)', 'nosotros (sin ti)'],
+    ['പുസ്തകം', 'book', 'libro'], ['കടൽ', 'sea', 'mar'], ['മഴ', 'rain', 'lluvia'], ['സൂര്യൻ', 'sun', 'sol'], ['ചന്ദ്രൻ', 'moon', 'luna'],
+    ['പഴം', 'fruit / banana', 'fruta / plátano'], ['ഇന്ന്', 'today', 'hoy'], ['നാളെ', 'tomorrow', 'mañana'], ['ഇന്നലെ', 'yesterday', 'ayer'],
+    ['നല്ലത്', 'good', 'bueno'], ['വലിയ', 'big', 'grande'], ['ചെറിയ', 'small', 'pequeño'], ['ഒന്ന്', 'one', 'uno'], ['രണ്ട്', 'two', 'dos'],
+    ['മൂന്ന്', 'three', 'tres'], ['കുട്ടി', 'child', 'niño, niña'], ['ആന', 'elephant', 'elefante'], ['മരം', 'tree', 'árbol'],
+    ['പൂവ്', 'flower', 'flor'], ['കണ്ണ്', 'eye', 'ojo'], ['കൈ', 'hand', 'mano'], ['കേരളം', 'Kerala', 'Kerala'], ['മലയാളം', 'Malayalam', 'malayalam'],
+  ];
+  const MEANING = Object.fromEntries(WORDS.map(([w, en, es]) => [w, { en, es }]));
+  const LETTERS = M.VOWEL_ROWS.map((r) => r[0]).filter((v) => !'ൠഌൡ'.includes(v))
+    .concat(M.CONSONANT_ROWS.filter((r) => r[5] !== 'archaic').map((r) => r[0]));
+  const BASE_CONS = M.CONSONANT_ROWS.filter((r) => r[5] !== 'archaic').map((r) => r[0]);
+  const rand = (a) => a[Math.floor(Math.random() * a.length)];
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const LEVELS = {
+    letters: { label: 'Letters', make: () => rand(LETTERS) },
+    signs: { label: 'Letter + vowel sign', make: () => rand(BASE_CONS) + rand(QUIZ_SIGNS) },
+    clusters: { label: 'Clusters', make: () => (Math.random() < 0.15 ? rand(QUIZ_CHILLUS) : rand(CLUSTERS) + rand(CLUSTER_SIGNS)) },
+    words: { label: 'Words', make: () => rand(WORDS)[0] },
+  };
+  const MODES = { choose: 'Choose', type: 'Type' };
+
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('ml-quiz')) || {}; } catch (e) { /* ignore */ }
+  const quiz = {
+    level: LEVELS[saved.level] ? saved.level : 'letters', mode: MODES[saved.mode] ? saved.mode : 'choose',
+    item: null, options: null, answered: false, correct: false, given: '',
+    right: 0, total: 0, streak: 0, n: 0, retry: [],
+  };
+  const saveQuiz = () => { try { localStorage.setItem('ml-quiz', JSON.stringify({ level: quiz.level, mode: quiz.mode })); } catch (e) { /* ignore */ } };
+
+  function quizItem(text) {
+    const w = M.analyze(text).items.find((i) => i.type === 'word');
+    return { text, iso: w.iso, casual: w.casual, es: w.es, ipa: w.ipa, word: w, meaning: MEANING[text] };
+  }
+
+  // distractors look alike: shared characters, same consonant group, vowel vs vowel
+  function similarity(a, b) {
+    const A = Array.from(a), B = Array.from(b);
+    let s = A.filter((c) => B.includes(c)).length;
+    const ca = M.CONSONANTS[A[0]], cb = M.CONSONANTS[B[0]];
+    if (ca && cb && ca.group === cb.group) s += 1;
+    if (M.VOWELS[A[0]] && M.VOWELS[B[0]]) s += 1;
+    if (A.length === B.length) s += 0.5;
+    return s + Math.random() * 0.9;
+  }
+
+  function makeOptions(item) {
+    const seen = new Set([item.iso]);
+    const pool = [];
+    for (let k = 0; k < 60; k++) {
+      const c = quizItem(LEVELS[quiz.level].make());
+      if (seen.has(c.iso)) continue;
+      seen.add(c.iso);
+      pool.push([similarity(item.text, c.text), c]);
+    }
+    pool.sort((x, y) => y[0] - x[0]);
+    return shuffle([item, ...pool.slice(0, 3).map((p) => p[1])]);
+  }
+
+  // Typed answers: the casual spelling, ISO or the Spanish respelling (without needing
+  // diacritics: ā = aa, ṭ = T…), or anything the Manglish keyboard turns into the same text.
+  const LOOSE = { 'ā': 'aa', 'ī': 'ii', 'ū': 'uu', 'ē': 'ee', 'ō': 'oo', 'ṭ': 'T', 'ḍ': 'D', 'ṇ': 'N', 'ḷ': 'L', 'ṣ': 'sh', 'ṟ': 'R', 'ḻ': 'zh', 'ś': 'sh', 'ṅ': 'ng', 'ñ': 'nj', 'r̥': 'ru', 'ṁ': 'm', 'ḥ': 'h', 'ŭ': 'u' };
+  const loose = (s) => s.normalize('NFC').replace(/r̥|[āīūēōṭḍṇḷṣṟḻśṅñṁḥŭ]/g, (c) => LOOSE[c]).normalize('NFD').replace(/[^A-Za-z]/g, '');
+  function accepts(item, typed) {
+    if (!typed.trim()) return false;
+    if (M.fromLatin(typed.trim()) === item.text.normalize('NFC')) return true;
+    const forms = [item.casual, item.casual.replace('(u)', ''), item.es, item.es.replace('(u)', ''), item.iso.replace(/c/g, 'ch'), item.iso.replace(/ŭ$/, '')];
+    const t = loose(typed);
+    return forms.some((f) => t.toLowerCase() === loose(f).toLowerCase() || t === loose(f));
+  }
+
+  function nextQuestion(focus) {
+    quiz.n++;
+    const due = quiz.retry.findIndex((r) => r.due <= quiz.n && r.level === quiz.level);
+    let text;
+    if (due >= 0) text = quiz.retry.splice(due, 1)[0].text;
+    else do { text = LEVELS[quiz.level].make(); } while (quiz.item && text === quiz.item.text);
+    quiz.item = quizItem(text);
+    quiz.options = makeOptions(quiz.item);
+    quiz.answered = false; quiz.given = '';
+    drawQuiz();
+    if (focus) {
+      const f = $(quiz.mode === 'type' ? '#q-input' : '.q-opt');
+      if (f) f.focus({ preventScroll: true });
+    }
+  }
+
+  function answerQuiz(correct, given) {
+    if (quiz.answered) return;
+    quiz.answered = true; quiz.correct = correct; quiz.given = given;
+    quiz.total++;
+    if (correct) { quiz.right++; quiz.streak++; } else {
+      quiz.streak = 0;
+      quiz.retry.push({ text: quiz.item.text, level: quiz.level, due: quiz.n + 3 });
+    }
+    drawQuiz();
+    $('#q-next').focus({ preventScroll: true });
+  }
+
+  function segHTML(name, items, current) {
+    return `<div class="guide" role="group">${Object.entries(items).map(([k, label]) =>
+      `<button data-q-${name}="${k}" class="${k === current ? 'on' : ''}">${esc(label)}</button>`).join('')}</div>`;
+  }
+
+  function drawQuiz() {
+    const box = $('#quiz-box');
+    if (!quiz.item) return;
+    const it = quiz.item;
+    const levels = Object.fromEntries(Object.entries(LEVELS).map(([k, v]) => [k, v.label]));
+    let html = `<div class="quiz-bar">${segHTML('level', levels, quiz.level)}${segHTML('mode', MODES, quiz.mode)}
+      <span class="quiz-score">${quiz.total ? `✓ ${quiz.right}/${quiz.total}${quiz.streak > 1 ? ` · streak ${quiz.streak}` : ''}` : ''}</span></div>
+      <div class="q-glyph">${esc(it.text)}</div>
+      <div class="q-prompt">${lang === 'es' ? '¿Cómo se lee?' : 'How do you read this?'}</div>`;
+    if (quiz.mode === 'choose') {
+      html += `<div class="q-opts">${quiz.options.map((o, i) => {
+        const cls = !quiz.answered ? '' : o === it ? ' right' : o.text === quiz.given ? ' wrong' : '';
+        return `<button class="q-opt${cls}" data-q-opt="${i}"${quiz.answered ? ' disabled' : ''}><kbd>${i + 1}</kbd><b>${esc(say(o))}</b><small>ISO ${esc(o.iso)}</small></button>`;
+      }).join('')}</div>`;
+    } else {
+      html += `<form class="q-type" id="q-form"><input id="q-input" placeholder="${lang === 'es' ? 'escribe cómo suena' : 'type how it sounds'}" value="${esc(quiz.given)}"
+        autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"${quiz.answered ? ' disabled' : ''}>
+        <button class="primary"${quiz.answered ? ' disabled' : ''}>${lang === 'es' ? 'Comprobar' : 'Check'}</button></form>`;
+    }
+    if (quiz.answered) {
+      const verdict = quiz.correct ? (lang === 'es' ? '✓ ¡Correcto!' : '✓ Correct!')
+        : `✗ ${lang === 'es' ? 'No exactamente' : 'Not quite'}${quiz.mode === 'type' && quiz.given ? ` — “${esc(quiz.given)}”` : ''}`;
+      const meaning = it.meaning ? `<span class="q-meaning">“${esc(it.meaning[lang])}”</span>` : '';
+      const accepted = quiz.mode === 'type' ? `<small>${lang === 'es' ? 'También vale' : 'Also accepted'}: ${esc([it.casual, it.es].filter((x, i, a) => a.indexOf(x) === i).join(' · '))}</small>` : '';
+      html += `<div class="q-feedback">
+        <div class="q-verdict ${quiz.correct ? 'right' : 'wrong'}">${verdict}</div>
+        <div class="q-answer"><span class="ml">${esc(it.text)}</span><b>${esc(say(it))}</b><small>ISO ${esc(it.iso)} · IPA /${esc(it.ipa)}/</small>${meaning}${accepted}</div>
+        <div class="q-break">${it.word.aksharas.map((ak) => `<div class="parts">${ak.described.map(partHTML).join('<span class="plus">+</span>')}</div>`).join('')}</div>
+        <div class="q-actions"><button class="primary" id="q-next">${lang === 'es' ? 'Siguiente' : 'Next'} →</button>${listenHTML(it.text)}<button data-q-analyze>${lang === 'es' ? 'Ver el análisis completo' : 'Full breakdown'}</button></div>
+      </div>`;
+    }
+    box.innerHTML = html;
+  }
+
+  $('#quiz-box').addEventListener('click', (e) => {
+    const lv = e.target.closest('[data-q-level]'), md = e.target.closest('[data-q-mode]');
+    if (lv || md) {
+      if (lv) { quiz.level = lv.dataset.qLevel; quiz.item = null; }
+      if (md) quiz.mode = md.dataset.qMode;
+      saveQuiz();
+      if (!quiz.item || !quiz.answered) nextQuestion(true); else drawQuiz();
+      return;
+    }
+    const op = e.target.closest('[data-q-opt]');
+    if (op) { const o = quiz.options[+op.dataset.qOpt]; answerQuiz(o === quiz.item, o.text); return; }
+    if (e.target.closest('#q-next')) { nextQuestion(true); return; }
+    if (e.target.closest('[data-q-analyze]')) {
+      input.value = quiz.item.text; latin.value = '';
+      render();
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+  $('#quiz-box').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const typed = $('#q-input').value;
+    if (typed.trim()) answerQuiz(accepts(quiz.item, typed), typed.trim());
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey || !quiz.item) return;
+    const r = $('#quiz-box').getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return; // only while the quiz is on screen
+    if (!quiz.answered && quiz.mode === 'choose' && /^[1-4]$/.test(e.key)) {
+      const o = quiz.options[+e.key - 1];
+      if (o) answerQuiz(o === quiz.item, o.text);
+    } else if (quiz.answered && e.key === 'Enter' && !e.target.closest('button')) {
+      nextQuestion(true);
+    }
+  });
+
+  document.querySelectorAll('.guide button[data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
   chart();
+  nextQuestion(false);
   input.value = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : (localStorage.getItem('ml-text') || 'ക്ലിന്റ്');
   render();
 })();

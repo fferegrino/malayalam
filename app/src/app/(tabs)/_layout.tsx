@@ -7,8 +7,8 @@ import Alphabet from '../../../assets/tab-icons/alphabet.svg';
 import AlphabetFilled from '../../../assets/tab-icons/alphabet-filled.svg';
 import Dictionary from '../../../assets/tab-icons/dictionary.svg';
 import DictionaryFilled from '../../../assets/tab-icons/dictionary-filled.svg';
-import Explore from '../../../assets/tab-icons/explore.svg';
-import ExploreFilled from '../../../assets/tab-icons/explore-filled.svg';
+import Explain from '../../../assets/tab-icons/explain.svg';
+import ExplainFilled from '../../../assets/tab-icons/explain-filled.svg';
 
 // Each tab has an outline icon and a filled one for when it is selected. The
 // SVGs draw in currentColor, which is set to the tab bar's tint here.
@@ -32,7 +32,7 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Dictionary', tabBarIcon: icon(Dictionary, DictionaryFilled) }} />
-      <Tabs.Screen name="explore" options={{ title: 'Explore', tabBarIcon: icon(Explore, ExploreFilled) }} />
+      <Tabs.Screen name="explain" options={{ title: 'Explain', tabBarIcon: icon(Explain, ExplainFilled) }} />
       <Tabs.Screen name="alphabet" options={{ title: 'Alphabet', tabBarIcon: icon(Alphabet, AlphabetFilled) }} />
     </Tabs>
   );

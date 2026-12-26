@@ -20,7 +20,7 @@ export default function WordScreen() {
       <Stack.Screen options={{ title: text }} />
       <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={s.page}>
         <View style={s.row}>
-          <Pill label="Open in Explore" onPress={() => { setText(text); router.navigate('/'); }} />
+          <Pill label="Open in Explore" onPress={() => { setText(text); router.navigate('/explore'); }} />
         </View>
         {words.map((w, i) => <WordCard key={i + w.text} word={w} />)}
       </ScrollView>

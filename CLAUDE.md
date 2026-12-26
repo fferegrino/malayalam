@@ -42,7 +42,7 @@ English → Malayalam, from the E.K. Kurup corpus (Olam, CC BY-SA 4.0: keep the 
 
 - **`dictionary/build.js`** turns the source `ekkurup.yml` into the committed `dictionary/ekkurup.json` (about 10 MB). It uses a small hand-written parser, checked against js-yaml. It trims Malayalam synonym groups to 5 words and English ones to 8, replaces the colon-for-visarga (`:` → `ഃ`), and drops homograph numbers (`bank-1`).
 - **`dictionary.js`** is pure search, packaged like `malayalam.js` (`window.MalayalamDictionary` / `module.exports`). `createDictionary(data).search(q)` ranks matches in this order: exact headword, the first 5 prefix matches, English synonyms (ranked by how early the word appears in an entry's synonym list), remaining prefix matches, then phrases containing the word. `test.js` covers it.
-- **In the app**, the data loads lazily through `app/src/lib/dictionary-data.ts`. Metro's dev server can't lazy-load a file outside the project root directly, so keep that indirection. The Dictionary tab (`?q=` pre-fills the search) links each Malayalam word to `word/[text]`, which reuses the explorer's `WordCard`. The website doesn't use the dictionary yet.
+- **In the app**, the data loads lazily through `app/src/lib/dictionary-data.ts`. Metro's dev server can't lazy-load a file outside the project root directly, so keep that indirection. The Dictionary tab is the app's default route (`(tabs)/index.tsx`, `?q=` pre-fills the search; Explore is at `/explore`) and links each Malayalam word to `word/[text]`, which reuses the explorer's `WordCard`. The website doesn't use the dictionary yet.
 
 ## Expo app (`app/`)
 

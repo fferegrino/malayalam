@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Akshara, DescribedPart, Word } from '@/lib/malayalam';
 import { hintOf, say, useSettings } from '@/lib/settings';
-import { kindColor, useColors } from '@/lib/theme';
+import { kindColor, syllableColor, useColors } from '@/lib/theme';
 import { speak, useMalayalamVoice } from '@/lib/speech';
-import { Ml, MixedText, Pill } from './ui';
+import { Ml, MixedText, Pill, SyllableText } from './ui';
 
 export function WordCard({ word }: { word: Word }) {
   const c = useColors();
@@ -13,7 +13,7 @@ export function WordCard({ word }: { word: Word }) {
   return (
     <View style={[s.word, { backgroundColor: c.panel, borderColor: c.line }]}>
       <View style={[s.head, { borderColor: c.line }]}>
-        <Ml style={s.headGlyph}>{word.text}</Ml>
+        <SyllableText aksharas={word.aksharas} style={s.headGlyph} />
         <View style={{ flexShrink: 1 }}>
           <Text style={[s.headSay, { color: c.ink }]}>{say(lang, word)}</Text>
           <Text style={{ color: c.muted, fontSize: 13 }}>
@@ -25,12 +25,12 @@ export function WordCard({ word }: { word: Word }) {
           <Pill label={voice ? '🔊 Listen' : '🔊 Hear it'} onPress={() => speak(word.text, voice)} />
         </View>
       </View>
-      {word.aksharas.map((ak, i) => <AksharaView key={i} ak={ak} />)}
+      {word.aksharas.map((ak, i) => <AksharaView key={i} ak={ak} color={syllableColor(c, i)} />)}
     </View>
   );
 }
 
-function AksharaView({ ak }: { ak: Akshara }) {
+function AksharaView({ ak, color }: { ak: Akshara; color: string }) {
   const c = useColors();
   const { lang } = useSettings();
   const [open, setOpen] = useState(lang === 'es');
@@ -41,7 +41,7 @@ function AksharaView({ ak }: { ak: Akshara }) {
   return (
     <View style={[s.ak, { borderColor: c.line }]}>
       <View style={s.akTop}>
-        <Ml style={s.akGlyph}>{ak.text}</Ml>
+        <Ml style={[s.akGlyph, { color }]}>{ak.text}</Ml>
         <View>
           <Text style={[s.akSay, { color: c.ink }]}>{say(lang, ak)}</Text>
           <Text style={{ color: c.muted, fontSize: 13 }}>ISO {ak.iso} · IPA /{ak.ipa}/</Text>

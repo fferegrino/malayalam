@@ -1,8 +1,8 @@
 // Offline support: network first (so a deploy shows up right away), falling back
 // to the cached copy when offline. Bump CACHE when the list of files changes.
-const CACHE = 'malayalam-v2';
+const CACHE = 'malayalam-v3';
 const FILES = [
-  './', 'index.html', 'malayalam.js', 'manifest.webmanifest',
+  './', 'index.html', 'privacy.html', 'malayalam.js', 'manifest.webmanifest',
   'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
   'fonts/NotoSansMalayalam-Regular.woff2', 'fonts/NotoSansMalayalam-Bold.woff2',
 ];

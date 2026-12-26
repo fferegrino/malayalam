@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { memo, useDeferredValue, useMemo, useState } from 'react';
+import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ml, Pill } from '@/components/ui';
 import { useDictionary, type Entry } from '@/lib/dictionary';
@@ -16,6 +16,8 @@ export default function DictionaryScreen() {
   const { dict, error } = useDictionary();
   const params = useLocalSearchParams<{ q?: string }>();
   const [query, setQuery] = useState(params.q ?? '');  // /dictionary?q=water
+  // A link to ?q= while the tab is already open replaces the search too.
+  useEffect(() => { if (params.q != null) setQuery(params.q); }, [params.q]);
   const q = useDeferredValue(query);
   const results = useMemo(() => (dict && q.trim() ? dict.search(q, 40) : []), [dict, q]);
 

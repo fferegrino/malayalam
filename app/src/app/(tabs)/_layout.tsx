@@ -1,6 +1,6 @@
-import { Tabs } from 'expo-router';
-import type { FC } from 'react';
-import type { ColorValue } from 'react-native';
+import { router, Tabs } from 'expo-router';
+import { type FC, useEffect } from 'react';
+import { type ColorValue, Platform, Settings } from 'react-native';
 import type { SvgProps } from 'react-native-svg';
 import { useColors } from '@/lib/theme';
 import Alphabet from '../../../assets/tab-icons/alphabet.svg';
@@ -18,8 +18,19 @@ const icon = (Outline: FC<SvgProps>, Filled: FC<SvgProps>) =>
     return <Icon width={size} height={size} color={color as string} />;
   };
 
+// App Store screenshots: `xcrun simctl launch <device> no.feregri.malayalam -route /alphabet`
+// opens that route. Launch arguments land in NSUserDefaults, which Settings reads.
+// Deep links can't be used for this, since iOS asks "Open in…?" first.
+function useLaunchRoute() {
+  useEffect(() => {
+    const route = Platform.OS === 'ios' ? Settings.get('route') : undefined;
+    if (typeof route === 'string' && route.startsWith('/')) setTimeout(() => router.navigate(route as never), 0);
+  }, []);
+}
+
 export default function TabLayout() {
   const c = useColors();
+  useLaunchRoute();
   return (
     <Tabs
       screenOptions={{

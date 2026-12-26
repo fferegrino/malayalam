@@ -37,7 +37,7 @@ export default function Alphabet() {
       <View style={[s.bar, { backgroundColor: c.panel, borderColor: c.line }]}>
         <Ml style={{ fontSize: 22, flex: 1 }} >{text || ' '}</Ml>
         {!!text && <Pill label="⌫" onPress={() => setText(Array.from(text).slice(0, -1).join(''))} />}
-        <Pill label="Explore →" onPress={() => router.navigate('/explore')} />
+        <Pill label="Explain →" onPress={() => router.navigate('/explain')} />
       </View>
       <ScrollView contentContainerStyle={s.page}>
         <Text style={{ color: c.muted, fontSize: 14 }}>

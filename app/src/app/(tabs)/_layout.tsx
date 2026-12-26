@@ -1,10 +1,22 @@
 import { Tabs } from 'expo-router';
-import { Text, type ColorValue } from 'react-native';
+import type { FC } from 'react';
+import type { ColorValue } from 'react-native';
+import type { SvgProps } from 'react-native-svg';
 import { useColors } from '@/lib/theme';
+import Alphabet from '../../../assets/tab-icons/alphabet.svg';
+import AlphabetFilled from '../../../assets/tab-icons/alphabet-filled.svg';
+import Dictionary from '../../../assets/tab-icons/dictionary.svg';
+import DictionaryFilled from '../../../assets/tab-icons/dictionary-filled.svg';
+import Explain from '../../../assets/tab-icons/explain.svg';
+import ExplainFilled from '../../../assets/tab-icons/explain-filled.svg';
 
-const icon = (glyph: string) => function TabIcon({ color }: { color: ColorValue }) {
-  return <Text style={{ fontSize: 20, color }}>{glyph}</Text>;
-};
+// Each tab has an outline icon and a filled one for when it is selected. The
+// SVGs draw in currentColor, which is set to the tab bar's tint here.
+const icon = (Outline: FC<SvgProps>, Filled: FC<SvgProps>) =>
+  function TabIcon({ color, focused, size }: { color: ColorValue; focused: boolean; size: number }) {
+    const Icon = focused ? Filled : Outline;
+    return <Icon width={size} height={size} color={color as string} />;
+  };
 
 export default function TabLayout() {
   const c = useColors();
@@ -19,10 +31,9 @@ export default function TabLayout() {
         sceneStyle: { backgroundColor: c.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Dictionary', tabBarIcon: icon('📖') }} />
-      <Tabs.Screen name="explore" options={{ title: 'Explore', tabBarIcon: icon('🔍') }} />
-      <Tabs.Screen name="alphabet" options={{ title: 'Alphabet', tabBarIcon: icon('അ') }} />
-      <Tabs.Screen name="write" options={{ title: 'Write', tabBarIcon: icon('✍️') }} />
+      <Tabs.Screen name="index" options={{ title: 'Dictionary', tabBarIcon: icon(Dictionary, DictionaryFilled) }} />
+      <Tabs.Screen name="explain" options={{ title: 'Explain', tabBarIcon: icon(Explain, ExplainFilled) }} />
+      <Tabs.Screen name="alphabet" options={{ title: 'Alphabet', tabBarIcon: icon(Alphabet, AlphabetFilled) }} />
     </Tabs>
   );
 }

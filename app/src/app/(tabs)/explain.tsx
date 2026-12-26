@@ -9,7 +9,7 @@ import { ML_FONT, useColors } from '@/lib/theme';
 
 const EXAMPLES = ['ക്ലിന്റ്', 'മലയാളം', 'നമസ്കാരം', 'എന്റെ പേര്', 'കേരളം', 'കോഴിക്കോട്', 'ടിക്കറ്റ്', 'ലക്ഷ്മി', 'ക്രിസ്മസ്', 'നന്ദി', 'സുഖമാണോ?'];
 
-export default function Explore() {
+export default function Explain() {
   const c = useColors();
   const { lang, setLang, text, setText } = useSettings();
   const [latin, setLatin] = useState('');

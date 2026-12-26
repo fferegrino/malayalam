@@ -7,8 +7,11 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/NotoSansMalayalam-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0f7b6c">
 <style>
+  @font-face { font-family: "Noto Sans Malayalam"; font-weight: 400; font-display: swap; src: url(fonts/NotoSansMalayalam-Regular.woff2) format("woff2"); unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; }
+  @font-face { font-family: "Noto Sans Malayalam"; font-weight: 700; font-display: swap; src: url(fonts/NotoSansMalayalam-Bold.woff2) format("woff2"); unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; }
   :root {
     --bg: #faf8f4; --panel: #ffffff; --ink: #1f1d1a; --muted: #6b665e; --line: #e6e1d8;
     --accent: #0f7b6c; --accent-soft: #e3f2ef;

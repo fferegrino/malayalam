@@ -1,8 +1,8 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { WordCard } from '@/components/WordCard';
-import { Panel, Pill } from '@/components/ui';
-import M, { type Word } from '@/lib/malayalam';
+import { Panel, Pill, SyllableText } from '@/components/ui';
+import M, { type Item, type Word } from '@/lib/malayalam';
 import { useSettings } from '@/lib/settings';
 import { speak, useMalayalamVoice } from '@/lib/speech';
 import { ML_FONT, useColors } from '@/lib/theme';
@@ -67,7 +67,11 @@ export default function Explore() {
 
       {showSummary && (
         <Panel>
-          <Text style={{ fontFamily: ML_FONT, fontSize: 22, color: c.ink }}>{text.trim()}</Text>
+          <Text style={{ fontFamily: ML_FONT, fontSize: 22, color: c.ink }}>
+            {trimItems(r.items).map((it, i) => it.type === 'word'
+              ? <SyllableText key={i} aksharas={it.aksharas} />
+              : <Text key={i}>{it.text}</Text>)}
+          </Text>
           {lang === 'es' && <Row k="Suena como" v={r.es.trim()} />}
           <Row k="Casual" v={r.casual.trim()} />
           <Row k="ISO 15919" v={r.iso.trim()} />
@@ -87,6 +91,14 @@ export default function Explore() {
       </Text>
     </ScrollView>
   );
+}
+
+// Drop whitespace-only items at either end, like text.trim().
+function trimItems(items: Item[]): Item[] {
+  let a = 0, b = items.length;
+  while (a < b && items[a].type === 'other' && !items[a].text.trim()) a++;
+  while (b > a && items[b - 1].type === 'other' && !items[b - 1].text.trim()) b--;
+  return items.slice(a, b);
 }
 
 function Row({ k, v }: { k: string; v: string }) {

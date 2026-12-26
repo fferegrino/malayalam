@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
-import { ML_FONT, useColors } from '@/lib/theme';
+import { ML_FONT, syllableColor, useColors } from '@/lib/theme';
 
 const ML_RUN = /([ഀ-ൿ◌‌‍]+)/;
 
@@ -8,6 +8,16 @@ const ML_RUN = /([ഀ-ൿ◌‌‍]+)/;
 export function Ml({ style, children }: { style?: StyleProp<TextStyle>; children: ReactNode }) {
   const c = useColors();
   return <Text style={[{ fontFamily: ML_FONT, color: c.ink }, style]}>{children}</Text>;
+}
+
+// A word with each syllable (akshara) in its own colour, cycling through the palette.
+export function SyllableText({ aksharas, style }: { aksharas: { text: string }[]; style?: StyleProp<TextStyle> }) {
+  const c = useColors();
+  return (
+    <Ml style={style}>
+      {aksharas.map((ak, i) => <Text key={i} style={{ color: syllableColor(c, i) }}>{ak.text}</Text>)}
+    </Ml>
+  );
 }
 
 // Explanatory text with Malayalam runs switched to the Malayalam font (index.html mlWrap).

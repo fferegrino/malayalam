@@ -7,12 +7,17 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "no.feregri.malayalam",
+      "buildNumber": "1",
+      "appleTeamId": "7WF9KH7X9Y",
       "icon": {
         "light": "./assets/icon.png",
         "dark": "./assets/ios-dark.png",
         "tinted": "./assets/ios-tinted.png"
+      },
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {

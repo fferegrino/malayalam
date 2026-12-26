@@ -18,7 +18,7 @@ const icon = (Outline: FC<SvgProps>, Filled: FC<SvgProps>) =>
     return <Icon width={size} height={size} color={color as string} />;
   };
 
-// App Store screenshots: `xcrun simctl launch <device> no.feregri.malayalam -route /alphabet`
+// App Store screenshots: `xcrun simctl launch <device> feregrino.no.malayalam -route /alphabet`
 // opens that route. Launch arguments land in NSUserDefaults, which Settings reads.
 // Deep links can't be used for this, since iOS asks "Open in…?" first.
 function useLaunchRoute() {

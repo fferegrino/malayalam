@@ -1,14 +1,15 @@
 # App Store listing
 
 What goes into App Store Connect for the iOS app. Limits are App Store
-Connect's; `node app/store/check.js` checks the fields against them.
+Connect's; `node app/store/check.js` checks the fields against them, and
+`node app/store/asc.js metadata` sends them (see the top of asc.js).
 
 ## App information
 
 | Field | Value |
 | --- | --- |
-| Name | Malayalam Glyph Explorer |
-| Fallback names, if taken | Malayalam Script Explorer · Akshara: Learn Malayalam |
+| Name | Malayalam |
+| Bundle ID | feregrino.no.malayalam (iOS; Android stays no.feregri.malayalam) |
 | Primary category | Education |
 | Secondary category | Reference |
 | Content rights | Uses third-party content: yes (E.K. Kurup dictionary, CC BY-SA 4.0, credited in the app) |
@@ -18,7 +19,7 @@ Connect's; `node app/store/check.js` checks the fields against them.
 | Copyright | 2026 Antonio Feregrino |
 | Price | Free |
 
-## English (primary)
+## English (UK, primary)
 
 ### Subtitle
 
@@ -73,13 +74,12 @@ First release: dictionary, syllable explainer and alphabet chart.
 
 ## Spanish (Mexico) localization
 
-Optional. Add it under App Information → Localizable Information → Spanish (Mexico).
-It's worth it since the app has a Spanish pronunciation guide.
+Worth having since the app has a Spanish pronunciation guide.
 
 ### Name
 
 <!-- field:name:es -->
-Malayalam Glyph Explorer
+Malayalam
 <!-- /field -->
 
 ### Subtitle

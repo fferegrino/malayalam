@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "no.feregri.malayalam",
+      "bundleIdentifier": "feregrino.no.malayalam",
       "buildNumber": "1",
       "appleTeamId": "7WF9KH7X9Y",
       "icon": {

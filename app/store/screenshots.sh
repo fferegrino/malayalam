@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 
 DEVICE_NAME="${DEVICE_NAME:-iPhone 16 Pro Max}"
 OUT_DIR="store/screenshots/ios"
-BUNDLE_ID="no.feregri.malayalam"
+BUNDLE_ID="feregrino.no.malayalam"
 UDID=$(xcrun simctl list devices available | grep -F "$DEVICE_NAME (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
 [ -n "$UDID" ] || { echo "No simulator named $DEVICE_NAME"; exit 1; }
 
